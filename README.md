@@ -6,7 +6,9 @@ Pehchaan helps people recognise and stop a scam call while it is happening, befo
 
 Built for PromptWars x Quad Bengaluru (Hack2Skill, Google for Developers).
 
-> Live demo: _link to be added after deployment_
+> **Live demo:** https://pehchaan-fista.vercel.app
+
+**Challenge vertical:** scam prevention, **hook stage**. Pehchaan focuses on the cloned-voice "family emergency" call, where a scammer pretends to be a relative in trouble and pushes for money before the victim can check.
 
 ---
 
@@ -23,6 +25,17 @@ We chose the **hook stage** of the scam cycle, focused on this **cloned-relative
 ## Who it is for
 
 People who are scared, rushed and often not comfortable with technology, such as elderly parents and first-time smartphone users. They need help in the moment, not afterwards. So every screen has one clear message and one big action, large text (22px and up in Simple mode), buttons at least 64px tall, high contrast and no jargon. Every warning ends with someone to contact: a trusted person, or the 1930 helpline.
+
+## Approach and decision-making
+
+The brief said: pick one stage of the scam cycle, go deep, and help people stop the scam before money or data is lost. These are the choices we made and why.
+
+- **The hook stage, not the approach.** The hook is when the pressure is on and the money is about to move: a familiar voice, panic, secrecy and a demand to pay now. Help at this moment can stop the loss directly.
+- **Recognise tactics, not voices.** Pehchaan does not detect cloned or AI-generated voices, and it does not try to. A cloned voice can sound exactly right. The tactics behind it (urgency, secrecy, a payment demand, a "new number" story) stay the same, and those can be spotted in the words alone.
+- **Deterministic rules for the risk score.** Scoring uses fixed English, Hinglish and Hindi patterns with fixed weights (see [How it works](#how-it-works)). It runs entirely on the phone, works without an internet connection, and gives the same answer every time. Every warning shows the exact words that triggered it, so the result can be explained and checked. No AI model, external API or server is involved in scoring.
+- **An independent identity check: the Pehchaan Code.** Rules can only flag pressure; they cannot prove who is calling. So families share a secret once, and each phone shows a 6-digit code that changes every 30 seconds. Asking a caller for their code checks identity through a separate channel, one a voice clone cannot copy. A wrong code is treated as a scam. A correct code confirms identity, but a request for money is still flagged.
+- **Designed for a scared, rushed user.** Simple mode asks three yes/no questions with large text and big buttons, and ends with one-tap actions: call or WhatsApp a trusted person, or call 1930. Scammers win by isolating the victim, so breaking that isolation is a core feature.
+- **Link out, do not pretend.** Pehchaan is not connected to 1930, banks or government portals. It sends people to the official channels.
 
 ## Features (four routes)
 
@@ -82,6 +95,27 @@ No environment variables are needed for the current build.
 
 Speech recognition and Web Crypto need a secure context: `localhost` or HTTPS.
 
+## Testing
+
+```bash
+npm test           # unit tests (Node's built-in test runner)
+npm run lint       # ESLint
+npm run build      # production build of all four routes
+```
+
+Verified result on the current version: **110 of 110 unit tests pass**, lint reports no problems, and the production build succeeds for `/`, `/call`, `/family` and `/help`.
+
+| Test file | Tests | What it covers |
+|---|---|---|
+| `src/lib/rules/score.test.ts` | 27 | Stage weights, combinations, overrides, risk levels, coach actions, evidence quotes |
+| `src/lib/rules/hindi.test.ts` | 16 | Hindi (Devanagari) and Hinglish examples: fake police and digital arrest, family emergency money requests, OTP and PIN requests, secrecy and urgency, bank impersonation, false positives |
+| `src/lib/family/family.test.ts` | 31 | Pehchaan Code: 32-byte secret, HMAC-SHA256 codes checked against an RFC 4226 test vector, 30-second rotation, ±1 window tolerance, pairing links (secret kept after `#`), stored family data, and how a failed or matching code affects the risk level |
+| `src/lib/call/call.test.ts` | 18 | Speech recognition support and language order, listening and simulated-call session state, pasted-message scoring, phrase highlighting |
+| `src/lib/call/listener.test.ts` | 12 | Speech recognition controller with a fake recogniser: language set before start, restarts, errors |
+| `src/lib/help/summary.test.ts` | 6 | Incident summary for reporting, including that it never asks for OTP, PIN, password or card number |
+
+During development, the four routes were also checked in headless Chrome at 390px and 1280px wide (mobile and desktop), including the simulated calls, a simulated microphone in English and Hindi, family pairing and code checks, and reduced motion. Those browser scripts are not part of this repository.
+
 ## Privacy and security
 
 - **No server processing of user data.** Scam analysis, code generation and the incident summary all run in the browser.
@@ -91,6 +125,14 @@ Speech recognition and Web Crypto need a secure context: `localhost` or HTTPS.
 - **Pehchaan never asks for OTPs, PINs, passwords or card numbers.**
 - **Pasted or spoken text is treated as untrusted data.** It is only matched against patterns, never executed or sent anywhere.
 - **Everything simulated is labelled "Simulated".** Demo names and numbers are synthetic.
+
+## Assumptions
+
+- The person has a smartphone or computer with a modern browser. Live listening works best in Chrome; the rest of the app works in any modern browser.
+- The suspicious call can be put on speaker near the phone running Pehchaan, or the message text can be pasted in.
+- Family members set up the Pehchaan Code ahead of time by scanning a QR code or opening a link, and keep their phones' date and time set to automatic.
+- The person can reach someone they trust, or the 1930 helpline, by phone.
+- The scam is happening in India, in English, Hindi or a mix of the two.
 
 ## Limitations
 
