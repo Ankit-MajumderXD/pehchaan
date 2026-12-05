@@ -1,8 +1,5 @@
 # Only matters for `vercel` CLI uploads; Git-based deploys use the repository, which never contains these.
 
-# images awaiting licence confirmation: never upload
-public/assets/pending-license
-
 # secrets and local-only files
 .env*
 *.pem

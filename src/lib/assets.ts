@@ -1,12 +1,12 @@
-// Optional artwork that is only present on machines where its licence is being reviewed.
-// The folder is git-ignored and Vercel-ignored, so clones and deployments use the built-in fallback design.
+// Approved artwork for the home story card and the Family Code emblem.
+// Each page still checks the file exists at build time and falls back to its built-in design if it is missing.
 // Checked once at build time in server components; never import this from a client component.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-export const HERO_IMAGE = "/assets/pending-license/pehchaan-hero.jpg";
-export const FAMILY_IMAGE = "/assets/pending-license/family-hands.jpg";
+export const HERO_IMAGE = "/assets/pehchaan.jpeg";
+export const FAMILY_IMAGE = "/assets/family-hands.jpeg";
 
 function exists(publicPath: string): boolean {
   try {

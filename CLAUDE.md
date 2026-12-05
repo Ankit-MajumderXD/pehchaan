@@ -117,7 +117,7 @@ Brand: OBSIDIAN BLACK x ACID LIME. Black-dominant, premium, minimal cybersecurit
 - Icons: inline SVGs in `src/components/icons.tsx`. Always decorative (`aria-hidden`).
 - Backdrop: `src/components/backdrop/Backdrop.tsx` (`home | call | family | help`), fixed behind content, `aria-hidden`, no pointer events, CSS transform/opacity only, paused when the tab is hidden. Fake calls show masked placeholder numbers and an "Illustrative simulation" label; never imply Pehchaan receives or monitors calls. `/help` stays still.
 - Motion: subtle only (`animate-rise`, ring pulse for danger, waveform bars while audio flows). Disabled under `prefers-reduced-motion`.
-- Images awaiting licence confirmation live in `public/assets/pending-license/` (git- and vercel-ignored); pages fall back automatically when absent.
+- Approved artwork: `public/assets/pehchaan.jpeg` (home story card) and `public/assets/family-hands.jpeg` (Family Code emblem), paths in `src/lib/assets.ts`; pages fall back to built-in designs if a file is missing.
 - Layout: mobile-first; test at 390px and 1280px. Content column `max-w-2xl` (home `max-w-5xl`), header `max-w-5xl`.
 - Shared header (`SiteHeader`): logo plus four nav links (Simple mode, Call coach, Family code, Lost money?). Footer everywhere: "Pehchaan flags patterns, it does not prove fraud. Report cyber fraud: 1930 / cybercrime.gov.in".
 
