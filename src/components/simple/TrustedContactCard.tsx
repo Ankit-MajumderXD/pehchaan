@@ -49,7 +49,7 @@ export function TrustedContactCard({ emphasis = false }: { emphasis?: boolean })
           <span className="icon-tile"><Users size={22} /></span>
           Someone you trust
         </h2>
-        <p className="mt-2 text-lg text-slate-300">Saved only on this phone. Never uploaded.</p>
+        <p className="mt-2 text-lg text-neutral-300">Saved only on this phone. Never uploaded.</p>
         <form onSubmit={onSubmit} noValidate className="mt-5 space-y-5" data-testid="contact-form">
           <div>
             <label htmlFor={`${id}-name`} className="field-label">
@@ -118,7 +118,7 @@ export function TrustedContactCard({ emphasis = false }: { emphasis?: boolean })
                   remove();
                   setEditing(false);
                 }}
-                className="btn btn-secondary flex-1 text-slate-300"
+                className="btn btn-secondary flex-1 text-neutral-300"
               >
                 Remove
               </button>
@@ -134,14 +134,14 @@ export function TrustedContactCard({ emphasis = false }: { emphasis?: boolean })
       <section className="surface flex flex-col gap-1 p-6 sm:p-8">
         <div className="flex items-start gap-4">
           <span className="icon-tile"><Users size={22} /></span>
-          <p className="text-[22px] leading-relaxed text-slate-200">
+          <p className="text-[22px] leading-relaxed text-neutral-200">
             Save someone you trust, so you can call them in one tap.
           </p>
         </div>
         <button
           type="button"
           onClick={startEditing}
-          className={`${bigButton} btn-outline-blue mt-5`}
+          className={`${bigButton} btn-outline-lime mt-5`}
         >
           Add a trusted person
         </button>
@@ -167,17 +167,17 @@ export function TrustedContactCard({ emphasis = false }: { emphasis?: boolean })
         target="_blank"
         rel="noopener noreferrer"
         data-testid="whatsapp-trusted"
-        className={`${bigButton} btn-outline-green`}
+        className={`${bigButton} btn-outline-lime`}
       >
         <WhatsApp size={24} />
         WhatsApp {contact.name}
       </a>
-      <p className="flex flex-wrap items-center justify-between gap-2 text-lg text-slate-400">
+      <p className="flex flex-wrap items-center justify-between gap-2 text-lg text-neutral-400">
         <span>{formatPhone(contact.phone)}</span>
         <button
           type="button"
           onClick={startEditing}
-          className="min-h-16 rounded-xl px-3 font-semibold text-blue-300 underline decoration-blue-400/50 underline-offset-4 hover:text-blue-200"
+          className="min-h-16 rounded-xl px-3 font-semibold text-lime-300 underline decoration-lime-400/50 underline-offset-4 hover:text-lime-200"
         >
           Change
         </button>

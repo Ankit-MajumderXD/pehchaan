@@ -44,3 +44,6 @@ next-env.d.ts
 *.key
 .claude/settings.local.json
 *.log
+
+# images awaiting licence confirmation: local preview only, never committed or deployed
+/public/assets/pending-license/

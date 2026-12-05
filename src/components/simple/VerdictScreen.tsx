@@ -6,9 +6,9 @@ import { TrustedContactCard } from "./TrustedContactCard";
 import { EmergencyHelp } from "./EmergencyHelp";
 
 const STYLES: Record<Verdict, string> = {
-  RED: "bg-gradient-to-br from-red-500 to-red-700 text-white shadow-[0_30px_80px_-30px_rgb(239_68_68/0.8)] ring-1 ring-red-300/40",
-  AMBER: "bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 shadow-[0_30px_80px_-30px_rgb(251_191_36/0.7)]",
-  GREEN: "bg-gradient-to-br from-emerald-300 to-emerald-500 text-slate-950 shadow-[0_30px_80px_-30px_rgb(16_185_129/0.7)]",
+  RED: "bg-gradient-to-br from-red-500 to-red-700 text-white ring-1 ring-red-300/40",
+  AMBER: "bg-gradient-to-br from-amber-300 to-amber-500 text-neutral-950 ",
+  GREEN: "bg-lime-400 text-neutral-950",
 };
 
 const ICONS = { RED: AlertTriangle, AMBER: Info, GREEN: Check } as const;

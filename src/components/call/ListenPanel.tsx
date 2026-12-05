@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useRef } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { callReducer, initialCallState } from "@/lib/call/session";
 import { DEMO_SCRIPTS, getDemoScript } from "@/lib/call/demoScripts";
 import { scoreText } from "@/lib/rules/score";
+import { SPEECH_LANGUAGES, type SpeechLanguage } from "@/lib/call/recognition";
 import { stopSpeaking } from "@/lib/speech";
 import { useSpeechRecognition } from "./useSpeechRecognition";
 import { CoachCard } from "./CoachCard";
 import { HighlightedText } from "./HighlightedText";
+import { Waveform, type WaveTone } from "./Waveform";
 import { AlertTriangle, Info, Lock, Mic, Phone, Play, Square } from "@/components/icons";
 
 /** Time between lines of a simulated call. */
@@ -20,6 +22,7 @@ const UNSUPPORTED_MESSAGE =
 export function ListenPanel({ active }: { active: boolean }) {
   const [state, dispatch] = useReducer(callReducer, initialCallState);
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const [lang, setLang] = useState<SpeechLanguage>("en-IN");
 
   const mic = useSpeechRecognition({
     onFinal: (text) => dispatch({ type: "FINAL", text }),
@@ -61,7 +64,7 @@ export function ListenPanel({ active }: { active: boolean }) {
   function startListening() {
     mic.abort();
     dispatch({ type: "START_MIC" });
-    if (!mic.start()) dispatch({ type: "ERROR", message: UNSUPPORTED_MESSAGE });
+    if (!mic.start(lang)) dispatch({ type: "ERROR", message: UNSUPPORTED_MESSAGE });
   }
 
   function stop() {
@@ -82,6 +85,8 @@ export function ListenPanel({ active }: { active: boolean }) {
   }
 
   const hasWords = fullText.trim().length > 0;
+  const danger = hasWords && (result.riskLevel === "HIGH" || result.riskLevel === "CRITICAL");
+  const waveTone: WaveTone = danger ? "danger" : listening ? "live" : demoPlaying ? "sim" : "idle";
 
   return (
     <div className="space-y-6">
@@ -93,12 +98,19 @@ export function ListenPanel({ active }: { active: boolean }) {
           </p>
           <StatusPill listening={listening} demoPlaying={demoPlaying} />
         </div>
+        <div className="mt-4">
+          <Waveform tone={waveTone} active={state.running} />
+        </div>
 
         {mic.supported === false && (
           <p data-testid="mic-unsupported" className="notice-amber mt-5 flex gap-3 p-5 text-[22px] leading-relaxed">
             <Info size={24} className="mt-1 shrink-0 text-amber-300" />
             <span>{UNSUPPORTED_MESSAGE}</span>
           </p>
+        )}
+
+        {mic.supported !== false && (
+          <LanguagePicker value={lang} onChange={setLang} disabled={state.running} />
         )}
 
         {(state.running || mic.supported !== false) && (
@@ -108,10 +120,10 @@ export function ListenPanel({ active }: { active: boolean }) {
                 type="button"
                 onClick={stop}
                 data-testid="stop-listening"
-                className="btn btn-lg border border-red-400/50 bg-red-500/10 text-[26px] text-white hover:bg-red-500/20"
+                className="btn btn-lg border border-line-strong bg-ink-3 text-[26px] text-white hover:border-lime-400/60"
               >
-                <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-red-500 shadow-[0_0_0_6px_rgb(239_68_68/0.2)]">
-                  <Square size={16} className="text-white" />
+                <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-lime-400 text-neutral-950 shadow-[0_0_0_6px_rgb(198_255_0/0.15)]">
+                  <Square size={16} className="text-neutral-950" />
                 </span>
                 {demoPlaying ? "Stop simulated call" : "Stop listening"}
               </button>
@@ -128,20 +140,20 @@ export function ListenPanel({ active }: { active: boolean }) {
               </button>
             )}
             {mic.supported !== false && (
-              <p className="mt-3 text-center text-lg text-slate-400">Put the call on speaker and keep this phone close to it.</p>
+              <p className="mt-3 text-center text-lg text-neutral-400">Put the call on speaker and keep this phone close to it.</p>
             )}
           </div>
         )}
 
         <p aria-live="polite" data-testid="call-status" className="mt-4 min-h-8 text-center text-[20px] font-semibold">
           {listening && (
-            <span className="inline-flex items-center gap-3 text-emerald-300">
+            <span className="inline-flex items-center gap-3 text-lime-300">
               <LiveBars />
               Listening…
             </span>
           )}
           {state.source === "demo" && demo && (
-            <span className="inline-flex flex-wrap items-center justify-center gap-2 text-violet-200">
+            <span className="inline-flex flex-wrap items-center justify-center gap-2 text-lime-200">
               <span className="badge badge-sim">Simulated</span>
               {demo.title}
               {demoPlaying ? "…" : " (finished)"}
@@ -174,17 +186,17 @@ export function ListenPanel({ active }: { active: boolean }) {
           <div
             ref={transcriptRef}
             data-testid="transcript"
-            className="max-h-80 overflow-y-auto whitespace-pre-wrap bg-ink-0/60 px-5 py-4 text-[22px] leading-[1.7] text-slate-100"
+            className="max-h-80 overflow-y-auto whitespace-pre-wrap bg-ink-0/60 px-5 py-4 text-[22px] leading-[1.7] text-neutral-100"
           >
             <HighlightedText text={finalText} indicators={finalIndicators} />
             {state.interim && (
-              <span className="text-slate-400">
+              <span className="text-neutral-400">
                 {finalText ? "\n" : ""}
                 <HighlightedText text={state.interim} indicators={result.indicators} />
               </span>
             )}
           </div>
-          <p className="flex items-center gap-2 border-t border-line px-5 py-3 text-base text-slate-400">
+          <p className="flex items-center gap-2 border-t border-line px-5 py-3 text-base text-neutral-400">
             <Lock size={16} className="shrink-0" />
             Speech-to-text can mishear words. Not saved anywhere.
           </p>
@@ -204,7 +216,7 @@ export function ListenPanel({ active }: { active: boolean }) {
           </span>
           Try a simulated call
         </h2>
-        <p className="mt-3 text-lg text-slate-300">
+        <p className="mt-3 text-lg text-neutral-300">
           See how Pehchaan warns you. Made-up callers, no microphone needed.
         </p>
         <div className="mt-5 space-y-3">
@@ -214,9 +226,9 @@ export function ListenPanel({ active }: { active: boolean }) {
               type="button"
               onClick={() => startDemo(s.id)}
               data-testid={`demo-${s.id}`}
-              className="group flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line-strong bg-white/[0.02] px-4 py-3 text-left text-[19px] font-semibold text-slate-100 transition hover:border-violet-400/60 hover:bg-violet-500/10"
+              className="group flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line-strong bg-white/[0.02] px-4 py-3 text-left text-[19px] font-semibold text-neutral-100 transition hover:border-lime-400/60 hover:bg-lime-500/10"
             >
-              <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-500/15 text-violet-200 ring-1 ring-violet-400/40 transition group-hover:bg-violet-500/25">
+              <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime-500/15 text-lime-200 ring-1 ring-lime-400/40 transition group-hover:bg-lime-500/25">
                 <Play size={18} />
               </span>
               <span className="flex-1">
@@ -234,21 +246,21 @@ export function ListenPanel({ active }: { active: boolean }) {
 function StatusPill({ listening, demoPlaying }: { listening: boolean; demoPlaying: boolean }) {
   if (listening)
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-sm font-bold text-emerald-200">
-        <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+      <span className="inline-flex items-center gap-2 rounded-full border border-lime-400/40 bg-lime-400/10 px-3 py-1 text-sm font-bold text-lime-200">
+        <span className="h-2 w-2 rounded-full bg-lime-400 motion-safe:animate-pulse" />
         Live
       </span>
     );
   if (demoPlaying)
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-1 text-sm font-bold text-violet-200">
-        <span className="h-2 w-2 rounded-full bg-violet-400 motion-safe:animate-pulse" />
+      <span className="inline-flex items-center gap-2 rounded-full border border-lime-400/40 bg-lime-500/10 px-3 py-1 text-sm font-bold text-lime-200">
+        <span className="h-2 w-2 rounded-full bg-lime-300 motion-safe:animate-pulse" />
         Playing
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 text-sm font-bold text-slate-400">
-      <span className="h-2 w-2 rounded-full bg-slate-500" />
+    <span className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 text-sm font-bold text-neutral-400">
+      <span className="h-2 w-2 rounded-full bg-neutral-500" />
       Idle
     </span>
   );
@@ -258,8 +270,54 @@ function LiveBars() {
   return (
     <span aria-hidden="true" className="flex h-5 items-end gap-[3px]">
       {[0, 150, 300, 450].map((d) => (
-        <span key={d} className="w-[4px] rounded-full bg-emerald-400 h-full motion-safe:animate-live-bar" style={{ animationDelay: `${d}ms` }} />
+        <span key={d} className="w-[4px] rounded-full bg-lime-400 h-full motion-safe:animate-live-bar" style={{ animationDelay: `${d}ms` }} />
       ))}
     </span>
+  );
+}
+
+/** Which language the browser should listen for. Locked while listening; applies to the next start. */
+function LanguagePicker({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: SpeechLanguage;
+  onChange: (lang: SpeechLanguage) => void;
+  disabled: boolean;
+}) {
+  return (
+    <div className="mt-5">
+      <p id="speech-language-label" className="text-lg font-semibold text-neutral-200">
+        Language the caller is speaking
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby="speech-language-label"
+        data-testid="speech-language"
+        data-value={value}
+        className="segmented mt-2 grid-cols-2"
+      >
+        {SPEECH_LANGUAGES.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            role="radio"
+            aria-checked={value === l.id}
+            disabled={disabled}
+            onClick={() => onChange(l.id)}
+            data-testid={`lang-${l.id}`}
+            className="segment text-[19px] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <p data-testid="speech-language-note" className="mt-2 text-base leading-relaxed text-neutral-400">
+        {value === "hi-IN"
+          ? "Hindi works best when the caller mostly speaks Hindi. Mixed Hindi and English may not be written down correctly. Support depends on your browser."
+          : "Best for English. For a caller who mostly speaks Hindi, choose Hindi. Accuracy depends on your browser."}
+      </p>
+    </div>
   );
 }

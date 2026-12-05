@@ -30,13 +30,13 @@ export function SiteHeader({ current }: { current: Route }) {
                     data-testid={href === "/" && !active ? "back-to-simple" : testid}
                     className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 text-center text-[13px] font-semibold leading-tight transition min-[400px]:text-[14px] md:flex-row md:gap-2 md:px-4 md:text-[16px] ${
                       active
-                        ? "bg-gradient-to-b from-blue-500/30 to-indigo-500/20 text-white shadow-[inset_0_0_0_1px_rgb(96_165_250/0.45)]"
+                        ? "bg-lime-400 text-neutral-950 shadow-[inset_0_0_0_1px_rgb(198_255_0/0.6)]"
                         : help
-                          ? "text-red-200 hover:bg-red-500/10"
-                          : "text-slate-300 hover:bg-white/5 hover:text-white"
+                          ? "text-lime-300 hover:bg-lime-400/10"
+                          : "text-neutral-300 hover:bg-white/5 hover:text-white"
                     }`}
                   >
-                    <Icon size={20} className={active ? "text-blue-300" : help ? "text-red-300" : "text-slate-400"} />
+                    <Icon size={20} className={active ? "text-neutral-950" : help ? "text-lime-400" : "text-neutral-400"} />
                     {label}
                   </Link>
                 </li>

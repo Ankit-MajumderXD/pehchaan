@@ -17,7 +17,7 @@ export function MyCode({ secret, me }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-4 rounded-[28px] bg-gradient-to-br from-amber-300 to-amber-400 p-6 text-slate-950 shadow-[0_20px_50px_-30px_rgb(251_191_36/0.9)]">
+      <div className="flex gap-4 rounded-[28px] bg-gradient-to-br from-amber-300 to-amber-400 p-6 text-neutral-950 shadow-[0_20px_50px_-30px_rgb(251_191_36/0.9)]">
         <AlertTriangle size={30} strokeWidth={2.4} className="mt-0.5 shrink-0" />
         <p data-testid="my-code-warning" className="text-[23px] font-bold leading-snug">
           {MY_CODE_WARNING}
@@ -37,7 +37,7 @@ export function MyCode({ secret, me }: Props) {
         <span className="icon-tile">
           <Users size={22} />
         </span>
-        <p className="text-[22px] leading-relaxed text-slate-200">
+        <p className="text-[22px] leading-relaxed text-neutral-200">
           Your name in this family is <strong className="text-white">“{me.name}”</strong>. Your family must add you
           with exactly this name to check your code.
         </p>
@@ -87,10 +87,10 @@ function CodeDisplay({ secret, me, onHide }: Props & { onHide: () => void }) {
   return (
     <section
       aria-labelledby="my-code-title"
-      className="animate-rise relative overflow-hidden rounded-[32px] border border-emerald-400/30 bg-gradient-to-b from-emerald-400/[0.10] via-ink-1 to-ink-1 p-6 text-center shadow-[0_30px_80px_-40px_rgb(16_185_129/0.8)] sm:p-8"
+      className="animate-rise relative overflow-hidden rounded-[32px] border border-lime-400/30 bg-gradient-to-b from-lime-400/[0.10] via-ink-1 to-ink-1 p-6 text-center sm:p-8"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -top-28 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full bg-emerald-400/20 blur-3xl" />
-      <h2 id="my-code-title" className="eyebrow relative justify-center text-emerald-300">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-28 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full bg-lime-400/[0.07] blur-3xl" />
+      <h2 id="my-code-title" className="eyebrow relative justify-center text-lime-300">
         My code
       </h2>
       <p
@@ -124,7 +124,7 @@ function CodeDisplay({ secret, me, onHide }: Props & { onHide: () => void }) {
               cy="32"
               r={R}
               fill="none"
-              stroke={seconds !== null && seconds <= 5 ? "#fbbf24" : "#34d399"}
+              stroke={seconds !== null && seconds <= 5 ? "#fbbf24" : "#c6ff00"}
               strokeWidth="5"
               strokeLinecap="round"
               strokeDasharray={C}
@@ -136,7 +136,7 @@ function CodeDisplay({ secret, me, onHide }: Props & { onHide: () => void }) {
             {seconds ?? ""}
           </span>
         </div>
-        <p data-testid="my-code-countdown" className="text-left text-[20px] text-slate-200">
+        <p data-testid="my-code-countdown" className="text-left text-[20px] text-neutral-200">
           {seconds === null ? "\u00a0" : `New code in ${seconds} second${seconds === 1 ? "" : "s"}`}
         </p>
       </div>

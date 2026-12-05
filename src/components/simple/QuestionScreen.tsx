@@ -24,7 +24,7 @@ export function QuestionScreen({ index, total, question, headingRef, onAnswer }:
           <span
             key={i}
             className={`h-2 flex-1 rounded-full transition-colors ${
-              i <= index ? "bg-gradient-to-r from-blue-500 to-indigo-400 shadow-[0_0_12px_rgb(59_130_246/0.6)]" : "bg-white/10"
+              i <= index ? "bg-lime-400" : "bg-white/10"
             }`}
           />
         ))}
@@ -45,7 +45,7 @@ export function QuestionScreen({ index, total, question, headingRef, onAnswer }:
           type="button"
           onClick={() => onAnswer(true)}
           data-testid="answer-yes"
-          className="btn min-h-24 rounded-3xl bg-gradient-to-b from-amber-300 to-amber-400 text-3xl font-extrabold text-slate-950 shadow-[0_12px_30px_-12px_rgb(251_191_36/0.7),inset_0_1px_0_rgb(255_255_255/0.4)] hover:from-amber-200 hover:to-amber-300"
+          className="btn min-h-24 rounded-3xl bg-gradient-to-b from-amber-300 to-amber-400 text-3xl font-extrabold text-neutral-950 shadow-[0_12px_30px_-12px_rgb(251_191_36/0.7),inset_0_1px_0_rgb(255_255_255/0.4)] hover:from-amber-200 hover:to-amber-300"
         >
           YES
           <Check size={28} strokeWidth={3} />

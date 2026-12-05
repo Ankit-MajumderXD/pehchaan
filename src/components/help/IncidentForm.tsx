@@ -62,7 +62,7 @@ export function IncidentForm() {
         </span>
         Write down what happened
       </h2>
-      <p className="mt-2 text-lg leading-relaxed text-slate-300">
+      <p className="mt-2 text-lg leading-relaxed text-neutral-300">
         Fill in what you know, then copy a short summary to use when you report. Leave anything you don&apos;t know
         empty. Not saved: it disappears when you close this page.
       </p>
@@ -90,7 +90,7 @@ export function IncidentForm() {
               aria-describedby={f.hint ? `${id}-${f.key}-hint` : undefined}
             />
             {f.hint && (
-              <p id={`${id}-${f.key}-hint`} className="mt-1 text-lg text-slate-400">
+              <p id={`${id}-${f.key}-hint`} className="mt-1 text-lg text-neutral-400">
                 {f.hint}
               </p>
             )}
@@ -107,13 +107,13 @@ export function IncidentForm() {
       </form>
 
       {status && (
-        <p role="status" data-testid="summary-status" className="mt-4 text-lg font-semibold text-blue-200">
+        <p role="status" data-testid="summary-status" className="mt-4 text-lg font-semibold text-lime-200">
           {status}
         </p>
       )}
       {summary && (
         <div className="mt-4">
-          <label htmlFor={`${id}-summary`} className="block text-lg font-semibold text-slate-300">
+          <label htmlFor={`${id}-summary`} className="block text-lg font-semibold text-neutral-300">
             Your summary (made on this phone, not sent anywhere)
           </label>
           <textarea

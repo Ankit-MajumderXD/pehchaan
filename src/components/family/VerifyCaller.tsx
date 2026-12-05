@@ -100,20 +100,20 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
                     onClick={() => setSelected(m.id)}
                     className={`flex min-h-16 items-center justify-center gap-2 rounded-2xl px-5 text-[22px] font-bold transition ${
                       member?.id === m.id
-                        ? "bg-gradient-to-b from-blue-500/30 to-indigo-500/20 text-white shadow-[inset_0_0_0_2px_rgb(96_165_250/0.7)]"
-                        : "border border-line-strong text-slate-200 hover:border-blue-400/50 hover:bg-white/5"
+                        ? "bg-lime-400 text-neutral-950"
+                        : "border border-line-strong text-neutral-200 hover:border-lime-400/60 hover:bg-white/5"
                     }`}
                   >
-                    {member?.id === m.id && <Check size={22} strokeWidth={3} className="text-blue-300" />}
+                    {member?.id === m.id && <Check size={22} strokeWidth={3} className="text-neutral-950" />}
                     {m.name}
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-[20px] text-slate-300">Add the family members who may call you.</p>
+              <p className="mt-2 text-[20px] text-neutral-300">Add the family members who may call you.</p>
             )}
             <form onSubmit={add} noValidate className="mt-5" data-testid="add-member-form">
-              <label htmlFor={`${id}-add`} className="block text-lg font-semibold text-slate-300">
+              <label htmlFor={`${id}-add`} className="block text-lg font-semibold text-neutral-300">
                 Add a family member (use the name they joined with)
               </label>
               <div className="mt-2 flex gap-3">
@@ -126,7 +126,7 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
                   className={`${input} mt-0 flex-1`}
                   placeholder="For example: Rohan"
                 />
-                <button type="submit" data-testid="add-member" className="btn btn-outline-blue w-auto px-5 text-[20px]">
+                <button type="submit" data-testid="add-member" className="btn btn-outline-lime w-auto px-5 text-[20px]">
                   Add
                 </button>
               </div>
@@ -150,14 +150,14 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
                 placeholder="000 000"
                 aria-describedby={`${id}-clock`}
               />
-              <p id={`${id}-clock`} className="mt-2 text-lg text-slate-400">
+              <p id={`${id}-clock`} className="mt-2 text-lg text-neutral-400">
                 Codes change every 30 seconds. If the two phones&apos; clocks are different by more than about half a
                 minute, a real code may not match. Then hang up and call them back on the number you saved.
               </p>
             </div>
             <div>
               <label htmlFor={`${id}-req`} className={label}>
-                What are they asking for? <span className="font-normal text-slate-400">(optional)</span>
+                What are they asking for? <span className="font-normal text-neutral-400">(optional)</span>
               </label>
               <input
                 id={`${id}-req`}
@@ -181,7 +181,7 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
           </form>
         </>
       ) : (
-        <p className={`${card} text-[22px] leading-relaxed text-slate-200`} data-testid="verify-needs-family">
+        <p className={`${card} text-[22px] leading-relaxed text-neutral-200`} data-testid="verify-needs-family">
           To check a real caller, first set up your family on the “My family” tab. You can practise below.
         </p>
       )}
@@ -199,12 +199,11 @@ function ResultBanner({ result }: { result: Shown }) {
       aria-live="assertive"
       className={`animate-rise relative overflow-hidden rounded-[32px] p-6 sm:p-8 ${
         result.matched
-          ? "bg-gradient-to-br from-emerald-300 to-emerald-500 text-slate-950 shadow-[0_30px_70px_-30px_rgb(16_185_129/0.9)]"
+          ? "bg-lime-400 text-neutral-950"
           : "bg-gradient-to-br from-red-500 to-red-700 text-white ring-1 ring-red-300/40 shadow-[0_30px_70px_-25px_rgb(239_68_68/0.9)] motion-safe:animate-ring-pulse"
       }`}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-white/20 blur-3xl" />
-      <div className="relative flex items-center gap-3">
+            <div className="relative flex items-center gap-3">
         <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-black/15 ring-1 ring-white/25">
           {result.matched ? <Check size={30} strokeWidth={3} /> : <X size={30} strokeWidth={3} />}
         </span>
@@ -252,12 +251,12 @@ function Practice({ onResult }: { onResult: (r: Shown) => void }) {
         </span>
         Practise with a simulated call
       </h2>
-      <p className="mt-2 text-lg text-slate-300">
+      <p className="mt-2 text-lg text-neutral-300">
         “{PRACTICE_NAME}” calls asking for money. Made-up family, nothing is saved.
       </p>
       <div className="mt-4 space-y-3">
         <button type="button" onClick={() => void run(true)} data-testid="practice-real" className={practiceButton}>
-          <Check size={22} strokeWidth={2.6} className="shrink-0 text-emerald-300" />
+          <Check size={22} strokeWidth={2.6} className="shrink-0 text-lime-300" />
           <span className="flex-1">
             <Badge />
             <span className="block">The real {PRACTICE_NAME} reads his code</span>
@@ -276,7 +275,7 @@ function Practice({ onResult }: { onResult: (r: Shown) => void }) {
 }
 
 const practiceButton =
-  "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line-strong bg-white/[0.02] px-4 py-3 text-left text-[19px] font-semibold text-slate-100 transition hover:border-violet-400/60 hover:bg-violet-500/10";
+  "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line-strong bg-white/[0.02] px-4 py-3 text-left text-[19px] font-semibold text-neutral-100 transition hover:border-lime-400/60 hover:bg-lime-500/10";
 
 function Badge() {
   return (

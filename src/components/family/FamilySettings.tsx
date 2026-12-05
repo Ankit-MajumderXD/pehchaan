@@ -18,7 +18,7 @@ type Props = {
 export function FamilySettings({ view, secret, onRemoveMember, onReset }: Props) {
   return (
     <div className="space-y-6">
-      <section className={`${card} bg-gradient-to-br from-blue-500/[0.08] to-violet-500/[0.06]`}>
+      <section className={`${card} bg-ink-1`}>
         <p className="eyebrow">
           <Users size={15} />
           Family
@@ -26,7 +26,7 @@ export function FamilySettings({ view, secret, onRemoveMember, onReset }: Props)
         <p data-testid="family-title" className="mt-2 text-3xl font-bold tracking-tight">
           {view.familyName}
         </p>
-        <p className="mt-2 text-[20px] text-slate-300">
+        <p className="mt-2 text-[20px] text-neutral-300">
           This phone belongs to <strong className="text-white">{view.me.name}</strong>.
         </p>
       </section>
@@ -69,7 +69,7 @@ function AddPhone({ familyName, secret }: { familyName: string; secret: string }
         </span>
         Add a family member&apos;s phone
       </h2>
-      <p className="mt-2 text-[20px] leading-relaxed text-slate-300">
+      <p className="mt-2 text-[20px] leading-relaxed text-neutral-300">
         Best done in person: they scan the QR code with their phone camera.
       </p>
       <p className="notice-amber mt-4 flex gap-3 p-4 text-lg">
@@ -85,7 +85,7 @@ function AddPhone({ familyName, secret }: { familyName: string; secret: string }
             data-testid="pairing-qr"
             width={320}
             height={320}
-            className="mx-auto w-full max-w-[300px] rounded-3xl bg-white p-2 shadow-[0_0_0_6px_rgb(59_130_246/0.18),0_20px_60px_-20px_rgb(59_130_246/0.7)]"
+            className="mx-auto w-full max-w-[300px] rounded-3xl bg-white p-2 shadow-[0_0_0_6px_rgb(198_255_0/0.25)]"
           />
           <button type="button" onClick={() => setQr(null)} className={secondaryButton}>
             Hide QR code
@@ -102,7 +102,7 @@ function AddPhone({ familyName, secret }: { familyName: string; secret: string }
         Copy family link
       </button>
       {status && (
-        <p role="status" className="mt-3 text-lg font-semibold text-blue-200">
+        <p role="status" className="mt-3 text-lg font-semibold text-lime-200">
           {status}
         </p>
       )}
@@ -121,7 +121,7 @@ function MemberList({ view, onRemove }: { view: FamilyView; onRemove: (id: strin
         {view.members.map((m) => (
           <li key={m.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/[0.02] pl-4">
             <span className="flex items-center gap-3 text-[22px] font-semibold">
-              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-blue-500/20 text-base font-bold text-blue-200">
+              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-lime-500/20 text-base font-bold text-lime-200">
                 {m.name.slice(0, 1).toUpperCase()}
               </span>
               {m.name}
@@ -130,7 +130,7 @@ function MemberList({ view, onRemove }: { view: FamilyView; onRemove: (id: strin
               type="button"
               onClick={() => onRemove(m.id)}
               aria-label={`Remove ${m.name}`}
-              className="min-h-16 rounded-2xl px-4 text-lg font-semibold text-slate-400 underline underline-offset-4 hover:text-red-200"
+              className="min-h-16 rounded-2xl px-4 text-lg font-semibold text-neutral-400 underline underline-offset-4 hover:text-red-200"
             >
               Remove
             </button>
@@ -150,7 +150,7 @@ function ResetFamily({ onReset }: { onReset: () => void }) {
       </h2>
       {confirming ? (
         <div className="mt-4 space-y-3" data-testid="reset-confirm">
-          <p className="text-[22px] leading-relaxed text-slate-200">
+          <p className="text-[22px] leading-relaxed text-neutral-200">
             Are you sure? This phone will stop making and checking codes. To come back, you will need a new family link.
           </p>
           <button type="button" onClick={onReset} data-testid="reset-yes" className={dangerButton}>

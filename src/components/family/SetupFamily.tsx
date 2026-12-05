@@ -51,7 +51,7 @@ export function SetupFamily({ onCreate, onJoinPayload }: Props) {
           </span>
           Start a new family
         </h2>
-        <p className="mt-2 text-lg text-slate-300">Do this on one phone. Then add the other phones.</p>
+        <p className="mt-2 text-lg text-neutral-300">Do this on one phone. Then add the other phones.</p>
         <form onSubmit={create} noValidate className="mt-5 space-y-5" data-testid="create-form">
           <div>
             <label htmlFor={`${id}-fam`} className={label}>
@@ -104,7 +104,7 @@ export function SetupFamily({ onCreate, onJoinPayload }: Props) {
           </span>
           Join your family
         </h2>
-        <p className="mt-2 text-lg text-slate-300">
+        <p className="mt-2 text-lg text-neutral-300">
           Scan the family QR code with this phone&apos;s camera, or paste the family link here.
         </p>
         <form onSubmit={join} noValidate className="mt-5 space-y-5" data-testid="join-link-form">

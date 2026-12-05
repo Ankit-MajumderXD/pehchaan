@@ -75,7 +75,7 @@ export function createListener(
       } catch {
         // Ignore.
       }
-      fail(describeRecognitionError(e.error));
+      fail(describeRecognitionError(e.error, rec.lang));
     };
 
     rec.onend = () => {

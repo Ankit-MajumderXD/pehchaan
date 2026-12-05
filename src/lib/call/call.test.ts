@@ -37,6 +37,10 @@ test("Indian English is tried first, then a fallback", () => {
   assert.deepEqual(recognitionLanguages("en-GB"), ["en-IN", "en-GB", "en-US"]);
   assert.deepEqual(recognitionLanguages("hi-IN"), ["en-IN", "en-US"]);
   assert.deepEqual(recognitionLanguages("en-IN"), ["en-IN", "en-US"]);
+  // Choosing English keeps the same order; choosing Hindi uses Hindi (India) only.
+  assert.deepEqual(recognitionLanguages("en-GB", "en-IN"), ["en-IN", "en-GB", "en-US"]);
+  assert.deepEqual(recognitionLanguages("en-GB", "hi-IN"), ["hi-IN"]);
+  assert.deepEqual(recognitionLanguages(undefined, "hi-IN"), ["hi-IN"]);
 });
 
 test("recognition errors are explained in plain English", () => {

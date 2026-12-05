@@ -8,11 +8,11 @@ import { canSpeak, speak } from "@/lib/speech";
 import { AlertTriangle, Info, ShieldCheck, Volume } from "@/components/icons";
 
 const LEVEL_STYLES: Record<RiskLevel, string> = {
-  LOW: "border border-line-strong bg-gradient-to-b from-slate-800/90 to-slate-900/90 text-white",
-  MEDIUM: "bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 shadow-[0_24px_60px_-30px_rgb(251_191_36/0.8)]",
-  HIGH: "bg-gradient-to-br from-orange-400 to-orange-600 text-slate-950 shadow-[0_24px_60px_-28px_rgb(249_115_22/0.85)]",
+  LOW: "border border-line-strong bg-gradient-to-b from-neutral-800 to-neutral-900 text-white",
+  MEDIUM: "bg-gradient-to-br from-amber-300 to-amber-500 text-neutral-950",
+  HIGH: "bg-gradient-to-br from-orange-400 to-orange-600 text-neutral-950",
   CRITICAL:
-    "bg-gradient-to-br from-red-500 to-red-700 text-white ring-1 ring-red-300/40 shadow-[0_24px_70px_-25px_rgb(239_68_68/0.9)]",
+    "bg-gradient-to-br from-red-500 to-red-700 text-white ring-1 ring-red-300/40",
 };
 
 const LEVELS: RiskLevel[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
@@ -21,7 +21,7 @@ function stageAccent(stage: Stage): string {
   const w = STAGE_WEIGHTS[stage];
   if (w >= 25) return "border-red-400 bg-red-500/[0.07]";
   if (w >= 15) return "border-amber-400 bg-amber-400/[0.06]";
-  return "border-blue-400 bg-blue-500/[0.06]";
+  return "border-neutral-400 bg-white/[0.04]";
 }
 
 const noopSubscribe = () => () => {};
@@ -46,7 +46,7 @@ export function CoachCard({ result, waiting, waitingText }: Props) {
         <span className="icon-tile">
           <ShieldCheck size={22} />
         </span>
-        <p className="text-[22px] leading-relaxed text-slate-300">{waitingText}</p>
+        <p className="text-[22px] leading-relaxed text-neutral-300">{waitingText}</p>
       </section>
     );
   }
@@ -79,7 +79,7 @@ export function CoachCard({ result, waiting, waitingText }: Props) {
           {LEVELS.map((l, i) => (
             <span
               key={l}
-              className={`h-1.5 flex-1 rounded-full ${i <= levelIndex ? (level === "LOW" ? "bg-slate-300" : "bg-current") : level === "LOW" ? "bg-white/10" : "bg-black/15"}`}
+              className={`h-1.5 flex-1 rounded-full ${i <= levelIndex ? (level === "LOW" ? "bg-neutral-300" : "bg-current") : level === "LOW" ? "bg-white/10" : "bg-black/15"}`}
             />
           ))}
         </div>
@@ -107,7 +107,7 @@ export function CoachCard({ result, waiting, waitingText }: Props) {
         <section aria-labelledby="signs-title" className="surface p-6 sm:p-7">
           <h2 id="signs-title" className="flex items-baseline justify-between gap-3 text-2xl font-bold">
             Warning signs heard
-            <span className="rounded-full border border-line-strong px-3 py-0.5 text-base font-bold text-slate-300">
+            <span className="rounded-full border border-line-strong px-3 py-0.5 text-base font-bold text-neutral-300">
               {result.stages.length}
             </span>
           </h2>
@@ -115,7 +115,7 @@ export function CoachCard({ result, waiting, waitingText }: Props) {
             {result.stages.map((stage) => (
               <li key={stage} data-stage={stage} className={`rounded-2xl border-l-4 py-3 pl-4 pr-3 ${stageAccent(stage)}`}>
                 <p className="text-[21px] font-semibold text-white">{STAGE_LABELS[stage]}</p>
-                <p className="mt-1 text-lg text-slate-300">
+                <p className="mt-1 text-lg text-neutral-300">
                   They said:{" "}
                   {byStage(stage)
                     .map((i) => `“${i.quote}”`)

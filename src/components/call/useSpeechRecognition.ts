@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
-import { getRecognitionCtor, recognitionLanguages } from "@/lib/call/recognition";
+import { getRecognitionCtor, recognitionLanguages, type SpeechLanguage } from "@/lib/call/recognition";
 import { createListener, type Listener, type ListenerHandlers } from "@/lib/call/listener";
 
 // Speech is turned into text by the browser. Pehchaan never records audio or saves the words.
@@ -15,6 +15,7 @@ export function useSpeechRecognition(handlers: ListenerHandlers) {
   const supported = useSyncExternalStore<boolean | null>(noopSubscribe, isSupported, unknownOnServer);
   const handlersRef = useRef(handlers);
   const listenerRef = useRef<Listener | null>(null);
+  const listenerLangRef = useRef<SpeechLanguage | null>(null);
 
   useEffect(() => {
     handlersRef.current = handlers;
@@ -23,11 +24,17 @@ export function useSpeechRecognition(handlers: ListenerHandlers) {
   // Stop the microphone if the person leaves the page.
   useEffect(() => () => listenerRef.current?.abort(), []);
 
-  const start = useCallback(() => {
+  /** Starts listening in the chosen language. The language is set on the recognition object before it starts. */
+  const start = useCallback((lang: SpeechLanguage = "en-IN") => {
+    if (listenerRef.current && listenerLangRef.current !== lang) {
+      listenerRef.current.abort();
+      listenerRef.current = null;
+    }
     if (!listenerRef.current) {
       const Ctor = getRecognitionCtor(window);
       if (!Ctor) return false;
-      listenerRef.current = createListener(Ctor, recognitionLanguages(navigator.language), {
+      listenerLangRef.current = lang;
+      listenerRef.current = createListener(Ctor, recognitionLanguages(navigator.language, lang), {
         onFinal: (t) => handlersRef.current.onFinal(t),
         onInterim: (t) => handlersRef.current.onInterim(t),
         onError: (m) => handlersRef.current.onError(m),

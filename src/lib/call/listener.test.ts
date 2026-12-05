@@ -151,3 +151,27 @@ test("a constructor that throws is reported, not thrown", () => {
   assert.doesNotThrow(() => listener.start());
   assert.equal(errors.length, 1);
 });
+
+test("sets the chosen language (Hindi) on the recognition object before it starts", () => {
+  FakeRecognition.instances = [];
+  let langAtStart = "";
+  class Recorder extends FakeRecognition {
+    start() {
+      langAtStart = this.lang;
+      super.start();
+    }
+  }
+  const listener = createListener(Recorder, ["hi-IN"], { onFinal() {}, onInterim() {}, onError() {} });
+  listener.start();
+  assert.equal(langAtStart, "hi-IN");
+});
+
+test("tells the person when the browser cannot listen in Hindi", () => {
+  FakeRecognition.instances = [];
+  const errors: string[] = [];
+  const listener = createListener(FakeRecognition, ["hi-IN"], { onFinal() {}, onInterim() {}, onError: (m) => errors.push(m) });
+  listener.start();
+  FakeRecognition.instances[0].onerror?.({ error: "language-not-supported" });
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /cannot listen in Hindi/);
+});

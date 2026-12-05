@@ -23,13 +23,13 @@ export function CallCoach() {
     <div className="mx-auto w-full max-w-2xl space-y-7 px-4 pb-12 sm:px-8">
       <section className="animate-rise pt-2">
         <p className="eyebrow">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_2px_rgb(52_211_153/0.7)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
           Works on this phone, nothing uploaded
         </p>
-        <h1 className="mt-3 bg-gradient-to-b from-white to-slate-300 bg-clip-text text-4xl font-bold leading-tight tracking-tight text-transparent sm:text-5xl">
+        <h1 className="mt-3 bg-gradient-to-b from-white to-neutral-300 bg-clip-text text-4xl font-bold leading-tight tracking-tight text-transparent sm:text-5xl">
           Live Call Coach
         </h1>
-        <p className="mt-4 text-[22px] leading-relaxed text-slate-300">
+        <p className="mt-4 text-[22px] leading-relaxed text-neutral-300">
           A worrying call from “family”? Pehchaan listens for the tricks scammers use and tells you what to do.
         </p>
       </section>

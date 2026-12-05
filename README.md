@@ -29,7 +29,7 @@ People who are scared, rushed and often not comfortable with technology, such as
 | Route | What it does |
 |---|---|
 | `/` **Simple mode** | One big button, then three yes/no questions (optionally read aloud). A full-screen red, amber or green verdict, then one-tap Call or WhatsApp to a saved trusted person, and Call 1930. No network needed. |
-| `/call` **Live Call Coach** | Put the suspicious call on speaker. The browser's speech recognition (`en-IN` first) turns speech into a live transcript. Pehchaan checks it for six scam-hook signals, highlights suspicious phrases, shows the risk level and says what to do next. Includes three **simulated** demo calls (English, Hinglish, fake police) that need no microphone, and a "Check a message" tab for pasted SMS or WhatsApp text. |
+| `/call` **Live Call Coach** | Put the suspicious call on speaker. Choose the language the caller is speaking, English (India, `en-IN`) or Hindi (India, `hi-IN`), and the browser's speech recognition turns speech into a live transcript. Pehchaan checks it for six scam-hook signals, highlights suspicious phrases, shows the risk level and says what to do next. Includes three **simulated** demo calls (English, Hinglish, fake police) that need no microphone, and a "Check a message" tab for pasted SMS or WhatsApp text. |
 | `/family` **Pehchaan Code** | Family members pair their phones once (QR code or link). Each phone shows its own 6-digit code that changes every 30 seconds. When someone calls claiming to be family, ask for their code and check it. A wrong code is treated as a scam. A correct code confirms identity, but a request for money is still flagged. `/family?verify=1` opens the checker directly and includes a simulated practice. |
 | `/help` **Lost money? Act now** | Golden-hour guidance for someone who has already paid: Call 1930, report at cybercrime.gov.in, call your bank, keep evidence, beware fake "recovery agents", report the number on Sanchar Saathi (Chakshu). A short form builds an incident summary on the phone to copy into a report. |
 
@@ -37,7 +37,7 @@ People who are scared, rushed and often not comfortable with technology, such as
 
 ### Scam analysis (deterministic, on the device)
 
-All scoring happens in `src/lib/rules/score.ts`, using fixed English and Hinglish patterns in `src/lib/rules/patterns.ts`. There is no AI model in this decision, so every result can be explained.
+All scoring happens in `src/lib/rules/score.ts`, using fixed English, Hinglish (romanised Hindi) and Hindi (Devanagari script) patterns in `src/lib/rules/patterns.ts`. Devanagari patterns matter because browser recognition set to Hindi writes words in Devanagari, often including English loanwords such as "ओटीपी" (OTP). There is no AI model in this decision, so every result can be explained.
 
 | Signal | Weight | Example phrases |
 |---|---|---|
@@ -96,7 +96,7 @@ Speech recognition and Web Crypto need a secure context: `localhost` or HTTPS.
 
 - **No voice-clone or deepfake detection.** Pehchaan cannot tell whether a voice is real or AI-generated. It recognises the words and pressure tactics scammers use, and gives families a shared secret code to check identity.
 - **Rule-based, deterministic analysis.** It can miss scams that use unfamiliar wording, and it can flag innocent conversations that use the same words. A result is a warning, not proof of fraud.
-- **Browser speech recognition varies.** It is not available in every browser (it works best in Chrome), it can mishear words (especially mixed Hindi and English), and some browsers, including Chrome, send audio to the browser maker's online speech service to turn it into text. Pehchaan itself does not upload anything.
+- **Browser speech recognition varies.** It is not available in every browser (it works best in Chrome), it can mishear words, and Hindi support varies by browser. Pehchaan does not offer full Hinglish speech recognition: with either language setting, mixed Hindi and English speech may be written down incorrectly or partly missed, and some browsers, including Chrome, send audio to the browser maker's online speech service to turn it into text. Pehchaan itself does not upload anything.
 - **Pehchaan Code depends on device clocks** (about ±30 seconds is tolerated), and on members adding each other with the same name. The pairing QR code and link contain the family secret, so they must be shared only with family.
 - **Link-outs only.** Pehchaan is not connected to 1930, cybercrime.gov.in, Sanchar Saathi, any bank or any telecom operator. It does not file reports.
 

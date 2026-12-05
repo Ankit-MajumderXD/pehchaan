@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { joinPayloadFromHash } from "@/lib/family/pairing";
 import { addMember, familyView, removeMember, type FamilyData } from "@/lib/family/storage";
 import { TrustedContactCard } from "@/components/simple/TrustedContactCard";
@@ -27,7 +27,8 @@ const noopSubscribe = () => () => {};
 /** Web Crypto needs a secure (https) page. */
 const hasWebCrypto = () => typeof crypto !== "undefined" && typeof crypto.subtle?.sign === "function";
 
-export function FamilyApp() {
+/** heroArt: optional decorative artwork above the title (rendered on the server when available). */
+export function FamilyApp({ heroArt }: { heroArt?: ReactNode }) {
   const { state, save, reset } = useFamily();
   const hash = useLocationHash();
   const search = useLocationSearch();
@@ -86,7 +87,7 @@ export function FamilyApp() {
           <AlertTriangle size={26} className="shrink-0 text-amber-300" />
           Your saved family details cannot be read
         </h2>
-        <p className="mt-2 text-[22px] leading-relaxed text-slate-300">
+        <p className="mt-2 text-[22px] leading-relaxed text-neutral-300">
           They may have been damaged. Clear them and join your family again with a new family link.
         </p>
         <button type="button" onClick={reset} data-testid="clear-damaged" className={`${dangerButton} mt-5`}>
@@ -152,14 +153,15 @@ export function FamilyApp() {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-7 px-4 pb-12 sm:px-8">
       <section className="animate-rise pt-2">
+        {heroArt}
         <p className="eyebrow">
           <Lock size={15} />
           Private to your family
         </p>
-        <h1 className="mt-3 bg-gradient-to-b from-white to-slate-300 bg-clip-text text-4xl font-bold leading-tight tracking-tight text-transparent sm:text-5xl">
+        <h1 className="mt-3 bg-gradient-to-b from-white to-neutral-300 bg-clip-text text-4xl font-bold leading-tight tracking-tight text-transparent sm:text-5xl">
           Pehchaan Code
         </h1>
-        <p className="mt-4 text-[22px] leading-relaxed text-slate-300">
+        <p className="mt-4 text-[22px] leading-relaxed text-neutral-300">
           A voice can be copied. Your family&apos;s secret code cannot. Ask a caller for their code before you do
           anything.
         </p>
@@ -177,26 +179,26 @@ export function FamilyApp() {
 
       <section aria-labelledby="family-notes" className="surface-quiet p-6 sm:p-7">
         <h2 id="family-notes" className="flex items-center gap-3 text-2xl font-bold">
-          <Info size={24} className="text-blue-300" />
+          <Info size={24} className="text-lime-300" />
           Good to know
         </h2>
-        <ul className="mt-5 space-y-4 text-lg leading-relaxed text-slate-300 [&>li]:flex [&>li]:gap-3">
+        <ul className="mt-5 space-y-4 text-lg leading-relaxed text-neutral-300 [&>li]:flex [&>li]:gap-3">
           <li>
-            <ShieldCheck size={22} className="mt-1 shrink-0 text-blue-300" />
+            <ShieldCheck size={22} className="mt-1 shrink-0 text-lime-300" />
             A matching code shows the caller has your family&apos;s code. It does not make a request for money safe.
             Still check before you pay.
           </li>
           <li>
-            <Key size={22} className="mt-1 shrink-0 text-blue-300" />
+            <Key size={22} className="mt-1 shrink-0 text-lime-300" />
             Each phone makes its own code. Pehchaan never shows another person&apos;s code.
           </li>
           <li>
-            <Lock size={22} className="mt-1 shrink-0 text-blue-300" />
+            <Lock size={22} className="mt-1 shrink-0 text-lime-300" />
             Your family details stay on this phone only. Nothing is sent to a server. Pehchaan will never ask for your
             OTP, PIN or passwords.
           </li>
           <li>
-            <Clock size={22} className="mt-1 shrink-0 text-blue-300" />
+            <Clock size={22} className="mt-1 shrink-0 text-lime-300" />
             Codes depend on each phone&apos;s clock. Keep the date and time set to automatic.
           </li>
         </ul>

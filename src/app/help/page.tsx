@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
+import { Backdrop } from "@/components/backdrop/Backdrop";
 import { HelpGuide } from "@/components/help/HelpGuide";
 
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function HelpPage() {
   return (
     <>
+      <Backdrop variant="help" />
       <SiteHeader current="/help" />
       <main className="flex-1">
         <HelpGuide />

@@ -47,7 +47,7 @@ export function JoinFamily({ payload, existingFamilyName, onJoin, onCancel }: Pr
       <h2 id={`${id}-title`} className="text-3xl font-bold">
         Join “{familyName}”
       </h2>
-      <p className="mt-3 text-[22px] leading-relaxed text-slate-300">
+      <p className="mt-3 text-[22px] leading-relaxed text-neutral-300">
         Only continue if a family member gave you this link or QR code themselves.
       </p>
       {existingFamilyName && (
@@ -71,7 +71,7 @@ export function JoinFamily({ payload, existingFamilyName, onJoin, onCancel }: Pr
             placeholder="For example: Rohan"
             aria-invalid={Boolean(error)}
           />
-          <p className="mt-2 text-lg text-slate-400">Your family will use this exact name to check your code.</p>
+          <p className="mt-2 text-lg text-neutral-400">Your family will use this exact name to check your code.</p>
           {error && (
             <p role="alert" className={errorText}>
               {error}

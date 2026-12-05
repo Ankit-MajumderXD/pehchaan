@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { QUESTIONS, VERDICT_COPY, countYes, getVerdict } from "@/lib/simple/verdict";
 import { canSpeak, speak, stopSpeaking } from "@/lib/speech";
 import { QuestionScreen } from "./QuestionScreen";
@@ -14,7 +14,8 @@ type Step = "home" | number | "verdict";
 
 const noopSubscribe = () => () => {};
 
-export function SimpleMode() {
+/** heroVisual: the story panel shown beside (desktop) or below (mobile) the main action on the home step. */
+export function SimpleMode({ heroVisual }: { heroVisual?: ReactNode }) {
   const [step, setStep] = useState<Step>("home");
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [readAloud, setReadAloud] = useState(true);
@@ -69,7 +70,7 @@ export function SimpleMode() {
   const inFlow = step !== "home";
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-12 sm:px-8">
+    <div className={`mx-auto w-full px-4 pb-12 sm:px-8 ${inFlow ? "max-w-2xl" : "max-w-5xl"}`}>
       {inFlow && (
         <nav aria-label="Check controls" className="mb-6 flex flex-wrap items-center gap-2">
           <button
@@ -95,7 +96,7 @@ export function SimpleMode() {
               onClick={toggleReadAloud}
               aria-pressed={readAloud}
               data-testid="read-aloud"
-              className="ml-auto inline-flex min-h-16 items-center gap-2 rounded-2xl px-4 text-lg font-semibold text-blue-300 hover:bg-blue-500/10"
+              className="ml-auto inline-flex min-h-16 items-center gap-2 rounded-2xl px-4 text-lg font-semibold text-lime-300 hover:bg-lime-500/10"
             >
               <Volume size={22} />
               {readAloud ? "Read aloud: On" : "Read aloud: Off"}
@@ -106,23 +107,20 @@ export function SimpleMode() {
 
       {step === "home" && (
         <div className="space-y-6">
-          <section className="animate-rise relative overflow-hidden rounded-[32px] border border-line bg-gradient-to-b from-ink-2/90 to-ink-1/90 px-5 pb-7 pt-9 text-center shadow-[0_30px_80px_-40px_rgb(59_130_246/0.6)] sm:px-10 sm:pt-12">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-blue-500/25 via-indigo-500/20 to-violet-500/20 blur-3xl"
-            />
-            <p className="eyebrow relative justify-center">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-400 shadow-[0_0_10px_2px_rgb(96_165_250/0.8)]" />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:gap-10">
+          <section className="animate-rise relative overflow-hidden rounded-[32px] border border-line bg-gradient-to-b from-ink-2 to-ink-1 px-5 pb-7 pt-9 text-center shadow-[var(--shadow-surface)] sm:px-10 sm:pt-12 lg:px-10 lg:py-12 lg:text-left">
+            <p className="eyebrow relative justify-center lg:justify-start">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
               Pause before you pay
             </p>
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="relative mt-4 text-balance bg-gradient-to-b from-white to-slate-300 bg-clip-text text-[34px] font-bold leading-[1.12] tracking-tight text-transparent outline-none sm:text-5xl"
+              className="relative mt-4 text-balance bg-gradient-to-b from-white to-neutral-300 bg-clip-text text-[34px] font-bold leading-[1.12] tracking-tight text-transparent outline-none sm:text-5xl lg:text-[52px]"
             >
               Someone is asking me for money or details?
             </h1>
-            <p className="relative mx-auto mt-5 max-w-lg text-[22px] leading-relaxed text-slate-300">
+            <p className="relative mx-auto mt-5 max-w-lg text-[22px] leading-relaxed text-neutral-300 lg:mx-0">
               Take a breath. Don&apos;t send money or share details yet.
             </p>
             <button
@@ -134,23 +132,29 @@ export function SimpleMode() {
               <ShieldCheck size={30} />
               Start checking
             </button>
-            <ul className="relative mt-6 grid gap-2 text-left text-[17px] text-slate-300 sm:grid-cols-3 sm:text-center">
-              <li className="flex items-center gap-2.5 sm:flex-col sm:gap-1.5">
-                <Clock size={20} className="shrink-0 text-blue-300" />3 quick questions
+            <ul className="relative mt-6 grid gap-2 text-left text-[17px] text-neutral-300 sm:grid-cols-3 sm:text-center lg:grid-cols-1 lg:text-left">
+              <li className="flex items-center gap-2.5 sm:flex-col sm:gap-1.5 lg:flex-row lg:gap-2.5">
+                <Clock size={20} className="shrink-0 text-lime-300" />3 quick questions
               </li>
-              <li className="flex items-center gap-2.5 sm:flex-col sm:gap-1.5">
-                <Lock size={20} className="shrink-0 text-blue-300" />
+              <li className="flex items-center gap-2.5 sm:flex-col sm:gap-1.5 lg:flex-row lg:gap-2.5">
+                <Lock size={20} className="shrink-0 text-lime-300" />
                 Never asks for your OTP, PIN or passwords
               </li>
-              <li className="flex items-center gap-2.5 sm:flex-col sm:gap-1.5">
-                <Phone size={20} className="shrink-0 text-blue-300" />
+              <li className="flex items-center gap-2.5 sm:flex-col sm:gap-1.5 lg:flex-row lg:gap-2.5">
+                <Phone size={20} className="shrink-0 text-lime-300" />
                 One tap to someone you trust
               </li>
             </ul>
           </section>
-          <TrustedContactCard />
-          <FamilyCodeLink />
-          <EmergencyHelp />
+          {heroVisual}
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <div className="space-y-6">
+              <TrustedContactCard />
+              <FamilyCodeLink />
+            </div>
+            <EmergencyHelp />
+          </div>
         </div>
       )}
 

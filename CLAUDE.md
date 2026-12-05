@@ -104,19 +104,21 @@ type RiskResult = {
 
 ## Design
 
-Premium dark-first identity: midnight navy, electric blue primary, restrained violet. Professional and calm, never flashy.
+Brand: OBSIDIAN BLACK x ACID LIME. Black-dominant, premium, minimal cybersecurity look. No violet, purple, blue, crimson or burgundy brand accents; no neon gradients or heavy glow.
 
-- Tokens live in `src/app/globals.css` (`:root` variables + `@theme inline`). Reuse them; do not hard-code new palettes.
-  - Surfaces: `--bg-0` #070b16 (page), `--bg-1` #0b1222, `--bg-2` #101a2e, `--bg-3` #16223a. Tailwind: `bg-ink-0..3`.
-  - Lines: `--line` (slate 14%), `--line-strong` (slate 28%). Tailwind: `border-line`, `border-line-strong`.
-  - Accents: electric blue `--blue` #3b82f6 / `--blue-deep` #2563eb / `--blue-bright` #60a5fa; violet `--violet` #7c6cff (used sparingly: gradients, "Simulated" badges).
-  - Emerald (`emerald-300/400`) = verified / trusted person. Amber = caution. Red = danger and 1930.
-- Component classes (in `@layer components`): `surface`, `surface-quiet`, `eyebrow`, `icon-tile`, `btn` + `btn-primary | btn-secondary | btn-danger | btn-success | btn-outline-blue | btn-outline-red | btn-outline-green`, `btn-lg`, `field`, `field-label`, `segmented` + `segment`, `badge badge-sim`, `notice-amber`. Family screens map these via `src/components/family/ui.ts`.
-- Typography: Geist Sans / Geist Mono. Page titles use a subtle white-to-slate gradient; body text white / slate-200/300 with high contrast. Simple-mode text at least 22px; every button at least 64px tall (`.btn` enforces `min-height: 4rem`).
-- Icons: inline SVGs in `src/components/icons.tsx` (no icon dependency). Always decorative (`aria-hidden`).
-- Risk colours (unchanged): LOW slate, MEDIUM amber, HIGH orange, CRITICAL red with a subtle ring pulse (`animate-ring-pulse`). Show the level and evidence, never a bare score.
-- Motion: subtle only (`animate-rise` on new screens, ring pulse for danger, live bars while listening). All motion is disabled under `prefers-reduced-motion`.
-- Layout: mobile-first; test at 390px and 1280px. Content column `max-w-2xl`, header `max-w-5xl`. One clear flow per page, no multi-panel dashboards.
+- Tokens live in `src/app/globals.css` (`:root` variables, `@theme` palette overrides, `@theme inline`). Reuse them; do not hard-code new palettes.
+  - Palette: Obsidian `#080808`, Charcoal `#151515`, Graphite `#242424`, Acid Lime `#C6FF00`, Deep Lime `#A3D900`, Soft White `#F5F5F5`, Muted Grey `#A5A5A5`.
+  - Surfaces `--bg-0..3` (Tailwind `bg-ink-0..3`). Lines `--line`, `--line-strong`.
+  - Tailwind `lime-*` is remapped to the acid-lime scale (`lime-400` = #C6FF00) and `neutral-*` to the obsidian-to-white greys. Use `neutral`, not `slate`.
+- Lime = primary buttons (obsidian text), active nav, selected tabs, highlights, brand details, verified / trusted person.
+- Semantic risk colours are the only non-brand hues and never become lime: LOW neutral, MEDIUM amber, HIGH orange, CRITICAL red (ring pulse). Failed Pehchaan code = red. Destructive confirmations (`btn-danger`) = red. Show the level and evidence, never a bare score.
+- Component classes (`@layer components`): `surface`, `surface-quiet`, `eyebrow`, `icon-tile`, `btn` + `btn-primary | btn-secondary | btn-success | btn-danger | btn-outline-lime`, `btn-lg`, `field`, `field-label`, `segmented` + `segment`, `badge badge-sim`, `notice-amber`. Family screens map these via `src/components/family/ui.ts`.
+- Typography: Geist Sans / Geist Mono; Instrument Serif italic only for the tagline. White text, muted grey secondary. Simple-mode text at least 22px; every button at least 64px tall (`.btn` enforces `min-height: 4rem`).
+- Icons: inline SVGs in `src/components/icons.tsx`. Always decorative (`aria-hidden`).
+- Backdrop: `src/components/backdrop/Backdrop.tsx` (`home | call | family | help`), fixed behind content, `aria-hidden`, no pointer events, CSS transform/opacity only, paused when the tab is hidden. Fake calls show masked placeholder numbers and an "Illustrative simulation" label; never imply Pehchaan receives or monitors calls. `/help` stays still.
+- Motion: subtle only (`animate-rise`, ring pulse for danger, waveform bars while audio flows). Disabled under `prefers-reduced-motion`.
+- Images awaiting licence confirmation live in `public/assets/pending-license/` (git- and vercel-ignored); pages fall back automatically when absent.
+- Layout: mobile-first; test at 390px and 1280px. Content column `max-w-2xl` (home `max-w-5xl`), header `max-w-5xl`.
 - Shared header (`SiteHeader`): logo plus four nav links (Simple mode, Call coach, Family code, Lost money?). Footer everywhere: "Pehchaan flags patterns, it does not prove fraud. Report cyber fraud: 1930 / cybercrime.gov.in".
 
 ## README (Hack2Skill's AI reads it)

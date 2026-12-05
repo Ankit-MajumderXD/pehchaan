@@ -46,7 +46,7 @@ export function MessageCheck() {
           className="field"
           placeholder="For example: Papa, my phone broke. Send money on this number right now…"
         />
-        <p className="flex items-start gap-2 text-lg text-slate-400">
+        <p className="flex items-start gap-2 text-lg text-neutral-400">
           <Lock size={18} className="mt-1 shrink-0" />
           Checked on this phone only. Never type your OTP, PIN or passwords here.
         </p>
@@ -70,7 +70,7 @@ export function MessageCheck() {
             </h2>
             <div
               data-testid="message-highlighted"
-              className="whitespace-pre-wrap break-words bg-ink-0/60 px-5 py-4 text-[22px] leading-[1.7] text-slate-100"
+              className="whitespace-pre-wrap break-words bg-ink-0/60 px-5 py-4 text-[22px] leading-[1.7] text-neutral-100"
             >
               <HighlightedText text={checked} indicators={result.indicators} />
             </div>
