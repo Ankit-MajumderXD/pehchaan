@@ -12,11 +12,28 @@ export const STAGE_LABELS: Record<Stage, string> = {
   PRETEXT: "Explaining a new or strange number",
 };
 
-export const LEVEL_COPY: Record<RiskLevel, { title: string; level: string }> = {
-  LOW: { title: "No strong warning signs yet", level: "Low" },
-  MEDIUM: { title: "Be careful", level: "Medium" },
-  HIGH: { title: "Warning: scam signs", level: "High" },
-  CRITICAL: { title: "Danger: this looks like a scam", level: "Very high" },
+/** title: short heading; level: shown as "<level> concern"; note: one calm sentence about what was found. */
+export const LEVEL_COPY: Record<RiskLevel, { title: string; level: string; note: string }> = {
+  LOW: {
+    title: "No strong warning signs yet",
+    level: "Low",
+    note: "Nothing strongly suspicious has been identified so far. Still verify unexpected requests.",
+  },
+  MEDIUM: {
+    title: "Be careful",
+    level: "Medium",
+    note: "Something deserves a closer look. Take a moment before responding.",
+  },
+  HIGH: {
+    title: "Warning: scam signs",
+    level: "High",
+    note: "This conversation contains signs of pressure or manipulation. Verify independently before taking action.",
+  },
+  CRITICAL: {
+    title: "Danger: this looks like a scam",
+    level: "Very high",
+    note: "Pause. Do not send money, share an OTP or install an app until you independently verify the request.",
+  },
 };
 
 export const FLAG_COPY: Record<RiskFlag, string> = {

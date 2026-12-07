@@ -6,4 +6,4 @@ export const dangerButton = "btn btn-danger";
 export const input = "field";
 export const label = "field-label";
 export const card = "surface p-6 sm:p-7";
-export const errorText = "mt-2 text-lg font-semibold text-amber-300";
+export const errorText = "mt-2 text-[18px] font-semibold text-peach-700";

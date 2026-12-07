@@ -22,10 +22,14 @@ Someone who is scared, under pressure, possibly not tech-savvy, and needs help i
 
 ## What we are building
 
-0. **Simple mode** (home page `/`): one giant button "Someone is asking me for money or details", three spoken yes/no questions, a full-screen red/amber/green verdict, then one-tap Call / WhatsApp the trusted person and Call 1930. Trusted person (name + number) saved once in `localStorage`. No AI, no network.
+0. **Simple mode** (home page `/`): hero headed "Someone asking you for money or details?" with one large "Protect me" button that starts three spoken yes/no questions, a full-screen red/amber/green verdict, then one-tap Call / WhatsApp the trusted person and Call 1930. Trusted person (name + number) saved once in `localStorage`. No AI, no network.
 1. **Live Call Coach** (`/call`) — the AI core: transcribes a speakerphone call in the browser (Web Speech, `en-IN`), tracks 6 scam-hook signals, and Gemini explains in one plain sentence what the caller is doing and what to do next. Also has a "Check a message" tab for pasted text (WhatsApp/SMS voice-note transcripts).
 2. **Pehchaan Code** (`/family`): family members pair by QR; each device shows its own rotating 6-digit code; a caller's code can be verified. 100% client-side.
 3. **Get help** (`/help`): who to contact right now: trusted person, 1930, cybercrime.gov.in, report the number on Chakshu (sancharsaathi.gov.in). Keep it small: the brief is about stopping the scam before money moves.
+4. **Message Check** (`/message-check`): forwarded text, links (offline inspection in `src/lib/url/inspect.ts`), screenshots via on-device OCR; rules in `src/lib/message/`. Never opens links.
+5. **Media Check** (`/media-check`): uploaded audio/video (local Whisper, `src/lib/transcription/`) and live camera text reading (tesseract). Not a deepfake detector; no face recognition.
+6. **Live Demo Lab** (`/demo`): five simulated scam calls (scripts in `src/lib/demo/scenarios.ts`) spoken by browser speechSynthesis (Hinglish has a word-matched Devanagari `spoken` version for Hindi voices), transcript revealed word by word (`src/lib/demo/player.ts`) and analysed by the same engine (`src/lib/demo/analysis.ts`). Always labelled "SIMULATED DEMO AUDIO — NOT A REAL CALL". Demo-only auto-stop at CRITICAL; never claims to hang up real calls. `?present=1` = presentation mode.
+- Live detection: `src/lib/rules/context.ts` skips negated/protective phrases; `src/lib/intelligence/timeline.ts` builds alerts and the timeline. India guidance with sources: `src/lib/india-cyber-safety/knowledge.ts`.
 
 Working software beats features. Never break the demo path: `/` (Simple mode) -> `/call` (demo mode) -> `/family?verify=1` -> `/help`.
 
@@ -33,6 +37,7 @@ Working software beats features. Never break the demo path: `/` (Simple mode) ->
 
 - Next.js App Router, TypeScript (strict), Tailwind CSS, `src/` dir, `@/*` alias
 - lucide-react icons, zod validation, `qrcode` for pairing QR
+- Approved additions: `@transcribe/transcriber` + `@transcribe/shout` (local Whisper, needs the COOP/COEP headers in `next.config.ts`), `tesseract.js` (OCR). Engine files are copied to `public/vendor` by `scripts/copy-vendor.mjs` (git-ignored).
 - Server routes call external APIs with `fetch` (no SDKs). Gemini is the primary AI (Google for Developers event); Groq is an OpenAI-compatible fallback.
 - Hosting: Vercel. No database, no auth, no Docker.
 
@@ -104,22 +109,21 @@ type RiskResult = {
 
 ## Design
 
-Brand: OBSIDIAN BLACK x ACID LIME. Black-dominant, premium, minimal cybersecurity look. No violet, purple, blue, crimson or burgundy brand accents; no neon gradients or heavy glow.
+Brand: WARM IVORY x SEAFOAM x MISTY BLUE x SOFT SAGE. A calm, premium personal safety companion, not a cybersecurity dashboard. Cream-dominant; deep sage for actions; seafoam/misty blue/champagne as quiet accents; peach and terracotta only for warnings. No dark themes, neon, electric blue, purple, aggressive cyan or strong red for ordinary warnings.
 
-- Tokens live in `src/app/globals.css` (`:root` variables, `@theme` palette overrides, `@theme inline`). Reuse them; do not hard-code new palettes.
-  - Palette: Obsidian `#080808`, Charcoal `#151515`, Graphite `#242424`, Acid Lime `#C6FF00`, Deep Lime `#A3D900`, Soft White `#F5F5F5`, Muted Grey `#A5A5A5`.
-  - Surfaces `--bg-0..3` (Tailwind `bg-ink-0..3`). Lines `--line`, `--line-strong`.
-  - Tailwind `lime-*` is remapped to the acid-lime scale (`lime-400` = #C6FF00) and `neutral-*` to the obsidian-to-white greys. Use `neutral`, not `slate`.
-- Lime = primary buttons (obsidian text), active nav, selected tabs, highlights, brand details, verified / trusted person.
-- Semantic risk colours are the only non-brand hues and never become lime: LOW neutral, MEDIUM amber, HIGH orange, CRITICAL red (ring pulse). Failed Pehchaan code = red. Destructive confirmations (`btn-danger`) = red. Show the level and evidence, never a bare score.
-- Component classes (`@layer components`): `surface`, `surface-quiet`, `eyebrow`, `icon-tile`, `btn` + `btn-primary | btn-secondary | btn-success | btn-danger | btn-outline-lime`, `btn-lg`, `field`, `field-label`, `segmented` + `segment`, `badge badge-sim`, `notice-amber`. Family screens map these via `src/components/family/ui.ts`.
-- Typography: Geist Sans / Geist Mono; Instrument Serif italic only for the tagline. White text, muted grey secondary. Simple-mode text at least 22px; every button at least 64px tall (`.btn` enforces `min-height: 4rem`).
+- Tokens live in `src/app/globals.css` (`:root` variables and `@theme` colours). Reuse them; do not hard-code new palettes.
+  - Palette: cream `#F7F3EA` (bg), cream-deep `#F0EDE3`, paper `#FFFDFA`, olive `#39483D` (text), olive-mute `#69786D` (hints/large text), seafoam-50 `#D8E9DF`, seafoam `#B8D5CC`, mist `#A8C5D2`, sage-soft `#D5D9B9`, champagne `#F2E6C9`, sage-50..700 (deep sage `#657D68`), peach-100 `#F2D9C8`, peach-400/700, terracotta `#B96E55` (icons, fills, large text), moss `#66866A` (success).
+  - Derived for contrast: olive-soft `#5B6B5E` (secondary body text, 5:1), sage-ink `#526B56` (small accent text), terra-ink `#9C5843` (small warning text, 5.3:1), peach-50 / terra-50 (concern surfaces).
+- Concern colours: LOW sage/paper, MEDIUM peach-50, HIGH peach-100, CRITICAL terra-50 with terracotta text. Never flash, pulse or shake. Every level also has a text label and icon (never colour alone). Show the level and evidence, never a bare score.
+- Component classes (`@layer components`): `display` (Instrument Serif headings), `surface`, `surface-quiet`, `surface-sage`, `eyebrow`, `icon-tile`, `btn` + `btn-primary | btn-secondary | btn-soft | btn-success | btn-danger | btn-ghost`, `btn-lg`, `field`, `field-label`, `segmented` + `segment`, `badge badge-sim`, `notice-warm`, `link`. Family screens map these via `src/components/family/ui.ts`.
+- Typography: Geist Sans for UI and body; Instrument Serif (`display`) for large editorial headings and the tagline. Simple-mode text at least 21-22px; every button at least 64px tall (`.btn` enforces `min-height: 4rem`).
+- Signature element: the voice orb (`src/components/orb/FluidOrb.tsx`, canvas 2D): a glass sphere holding 30 thin lines woven into three twisting silk ribbons (seafoam, misty blue, luminous white; geometry and palettes in `src/lib/orb/contours.ts`). Its state machine and motion maths are pure functions in `src/lib/orb/orbModel.ts`; the microphone meter is `src/lib/audio/micMeter.ts` (Web Audio AnalyserNode, nothing recorded or uploaded). Only real microphone level may drive the waves. The orb pauses when hidden/off screen and draws one still frame under reduced motion. It never decides risk.
 - Icons: inline SVGs in `src/components/icons.tsx`. Always decorative (`aria-hidden`).
-- Backdrop: `src/components/backdrop/Backdrop.tsx` (`home | call | family | help`), fixed behind content, `aria-hidden`, no pointer events, CSS transform/opacity only, paused when the tab is hidden. Fake calls show masked placeholder numbers and an "Illustrative simulation" label; never imply Pehchaan receives or monitors calls. `/help` stays still.
-- Motion: subtle only (`animate-rise`, ring pulse for danger, waveform bars while audio flows). Disabled under `prefers-reduced-motion`.
-- Approved artwork: `public/assets/pehchaan.jpeg` (home story card) and `public/assets/family-hands.jpeg` (Family Code emblem), paths in `src/lib/assets.ts`; pages fall back to built-in designs if a file is missing.
+- Backdrop: `src/components/backdrop/Backdrop.tsx`, a still sage/peach wash. No background animation.
+- Motion: subtle only (`animate-rise`, `animate-fade`, `animate-breathe`, the orb). Disabled under `prefers-reduced-motion`.
+- Approved artwork: `public/assets/pehchaan-hook.jpeg` (home "hook" story, `mix-blend-multiply`); logo mark `public/assets/logo-mark.png` (masked in brand colours by `LogoMark`) and `public/assets/family-hands.jpeg` (Family emblem, inverted + multiply). Paths in `src/lib/assets.ts`; pages fall back to built-in designs if a file is missing.
 - Layout: mobile-first; test at 390px and 1280px. Content column `max-w-2xl` (home `max-w-5xl`), header `max-w-5xl`.
-- Shared header (`SiteHeader`): logo plus four nav links (Simple mode, Call coach, Family code, Lost money?). Footer everywhere: "Pehchaan flags patterns, it does not prove fraud. Report cyber fraud: 1930 / cybercrime.gov.in".
+- Shared header (`SiteHeader`): logo plus Home, Call Protection, Family Code, Image Check, Emergency Help (inline on lg, Menu button below). Footer everywhere: "Pehchaan flags patterns, it does not prove fraud. Report cyber fraud: 1930 / cybercrime.gov.in", plus the independent-assistant disclaimer.
 
 ## README (Hack2Skill's AI reads it)
 

@@ -3,8 +3,10 @@
 import type { RiskResult } from "../../types/analysis.ts";
 import { scoreText } from "../rules/score.ts";
 
-export const VERIFIED_MESSAGE = "Code matches. Identity verified. Still double-check the request.";
-export const FAILED_MESSAGE = "Code does not match. Do not pay. Hang up and call them using the number you saved.";
+export const VERIFIED_MESSAGE =
+  "Identity check passed. This shows they have your Family Code. It does not prove the request is genuine, so still double-check before you pay.";
+export const FAILED_MESSAGE =
+  "The code doesn't match. Do not pay. Contact your family member using a number you already trust.";
 
 export type CodeCheck = {
   matched: boolean;

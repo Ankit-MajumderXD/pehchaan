@@ -172,3 +172,45 @@ export const Sparkle = (p: IconProps) => (
     <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" />
   </Svg>
 );
+export const Home = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 11l8-6.5 8 6.5M6 9.5V19a1 1 0 001 1h3.5v-5h3v5H17a1 1 0 001-1V9.5" />
+  </Svg>
+);
+export const Menu = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Svg>
+);
+export const ArrowDown = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </Svg>
+);
+export const Video = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="6.5" width="12.5" height="11" rx="2" />
+    <path d="M15.5 10.5l5-3v9l-5-3" />
+  </Svg>
+);
+export const Upload = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 15.5V4M7 9l5-5 5 5M4.5 15v3.5A1.5 1.5 0 006 20h12a1.5 1.5 0 001.5-1.5V15" />
+  </Svg>
+);
+export const LinkIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" />
+  </Svg>
+);
+export const SwitchCamera = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 8.5A1.5 1.5 0 015.5 7h2.3L9.5 4.5h5L16.2 7h2.3A1.5 1.5 0 0120 8.5v10a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5v-10z" />
+    <path d="M9 12.5a3 3 0 015.2-1.5M15 14.5a3 3 0 01-5.2 1.5M14.5 9.5V11H13M9.5 17.5V16H11" />
+  </Svg>
+);
+export const Share = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 14V4M8 8l4-4 4 4M5 12v6.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V12" />
+  </Svg>
+);

@@ -3,75 +3,43 @@
 import { useState } from "react";
 import { TrustedContactCard } from "@/components/simple/TrustedContactCard";
 import { EmergencyHelp } from "@/components/simple/EmergencyHelp";
+import { FamilyCodeLink } from "@/components/FamilyCodeLink";
+import { LogoMark } from "@/components/Logo";
 import { ListenPanel } from "./ListenPanel";
 import { MessageCheck } from "./MessageCheck";
 import { CallNotice } from "./CallNotice";
-import { FamilyCodeLink } from "@/components/FamilyCodeLink";
-import { MessageSquare, Mic } from "@/components/icons";
 
-type Tab = "listen" | "message";
-
-const TABS: { id: Tab; label: string; Icon: typeof Mic }[] = [
-  { id: "listen", label: "Listen to a call", Icon: Mic },
-  { id: "message", label: "Check a message", Icon: MessageSquare },
-];
+type View = "listen" | "message";
 
 export function CallCoach() {
-  const [tab, setTab] = useState<Tab>("listen");
+  const [view, setView] = useState<View>("listen");
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-7 px-4 pb-12 sm:px-8">
-      <section className="animate-rise pt-2">
-        <p className="eyebrow">
-          <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
-          Works on this phone, nothing uploaded
-        </p>
-        <h1 className="mt-3 bg-gradient-to-b from-white to-neutral-300 bg-clip-text text-4xl font-bold leading-tight tracking-tight text-transparent sm:text-5xl">
-          Live Call Coach
-        </h1>
-        <p className="mt-4 text-[22px] leading-relaxed text-neutral-300">
-          A worrying call from “family”? Pehchaan listens for the tricks scammers use and tells you what to do.
-        </p>
-      </section>
+    <div className="mx-auto w-full max-w-2xl px-5 pb-16 sm:px-8">
+      <p className="eyebrow animate-rise flex justify-center pt-2">
+        <LogoMark className="h-6 w-6" />
+        Pehchaan Call Coach
+      </p>
 
-      <div role="tablist" aria-label="How to check" className="segmented grid-cols-2">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            data-testid={`tab-${t.id}`}
-            onClick={() => setTab(t.id)}
-            className="segment flex items-center justify-center gap-2 text-[18px] sm:text-[20px]"
-          >
-            <t.Icon size={20} className="hidden shrink-0 min-[400px]:block" />
-            {t.label}
-          </button>
-        ))}
+      {/* Both views stay mounted, so switching does not lose what is on screen. */}
+      <div className="mt-5" hidden={view !== "listen"}>
+        <ListenPanel active={view === "listen"} onPasteInstead={() => setView("message")} />
+      </div>
+      <div className="mt-6" hidden={view !== "message"}>
+        <MessageCheck onBack={() => setView("listen")} />
       </div>
 
-      {/* Both panels stay mounted so switching tabs does not lose what is on screen. */}
-      <div role="tabpanel" id="panel-listen" aria-labelledby="tab-listen" hidden={tab !== "listen"}>
-        <ListenPanel active={tab === "listen"} />
+      <div className="mt-10 space-y-6">
+        <FamilyCodeLink />
+        <section aria-labelledby="trusted-title" className="space-y-3">
+          <h2 id="trusted-title" className="text-[22px] font-semibold">
+            Not sure? Talk to someone you trust
+          </h2>
+          <TrustedContactCard />
+        </section>
+        <EmergencyHelp />
+        <CallNotice />
       </div>
-      <div role="tabpanel" id="panel-message" aria-labelledby="tab-message" hidden={tab !== "message"}>
-        <MessageCheck />
-      </div>
-
-      <FamilyCodeLink />
-
-      <section aria-labelledby="trusted-title" className="space-y-3">
-        <h2 id="trusted-title" className="text-2xl font-bold">
-          Not sure? Talk to someone you trust
-        </h2>
-        <TrustedContactCard />
-      </section>
-
-      <EmergencyHelp />
-      <CallNotice />
     </div>
   );
 }

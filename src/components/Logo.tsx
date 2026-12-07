@@ -1,28 +1,39 @@
 import Link from "next/link";
 
-/** Shield mark: a voice waveform that resolves into a check, "a voice, verified". */
+/** The Pehchaan mark (a family gathered together), from public/assets/logo-mark.png. */
+export const LOGO_MARK = "/assets/logo-mark.png";
+
+/**
+ * The mark is a transparent PNG used as a mask, so it takes the brand colours (a seafoam to deep sage
+ * gradient) and stays crisp at any size.
+ */
 export function LogoMark({ className = "h-11 w-11" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`relative grid shrink-0 place-items-center rounded-[14px] bg-lime-400 text-neutral-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.45),inset_0_0_0_1px_rgb(0_0_0/0.1)] ${className}`}
-    >
-      <svg viewBox="0 0 32 32" className="h-[66%] w-[66%]" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 3.5l10 4v7.2c0 6.3-4.2 11.3-10 13.3-5.8-2-10-7-10-13.3V7.5l10-4z" strokeWidth="2.2" />
-        <path d="M9.5 16h1.6l1.4-3 1.8 6 1.7-4.2 1.5 2.6 4.8-5.4" strokeWidth="2.1" />
-      </svg>
-    </span>
+      className={`inline-block shrink-0 bg-[linear-gradient(150deg,#8fb8ab_0%,#657d68_60%,#4f6553_100%)] ${className}`}
+      style={{
+        maskImage: `url(${LOGO_MARK})`,
+        WebkitMaskImage: `url(${LOGO_MARK})`,
+        maskSize: "contain",
+        WebkitMaskSize: "contain",
+        maskRepeat: "no-repeat",
+        WebkitMaskRepeat: "no-repeat",
+        maskPosition: "center",
+        WebkitMaskPosition: "center",
+      }}
+    />
   );
 }
 
 export function Logo() {
   return (
-    <Link href="/" className="group inline-flex min-h-16 items-center gap-3 rounded-xl pr-3" aria-label="Pehchaan home">
-      <LogoMark className="h-11 w-11 transition group-hover:bg-lime-300" />
+    <Link href="/" className="group inline-flex min-h-16 items-center gap-3 rounded-full pr-3" aria-label="Pehchaan home">
+      <LogoMark className="h-12 w-12 transition-transform duration-300 group-hover:scale-105" />
       <span className="flex flex-col leading-none">
-        <span className="text-[22px] font-bold tracking-tight text-white">Pehchaan</span>
-        <span className="mt-1 hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400 min-[400px]:block">
-          Scam call shield
+        <span className="font-serif text-[28px] leading-none text-olive">Pehchaan</span>
+        <span className="mt-1 hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-olive-soft min-[400px]:block">
+          Your safety companion
         </span>
       </span>
     </Link>

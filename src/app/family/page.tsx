@@ -7,7 +7,7 @@ import { FamilyHeroArt } from "@/components/family/FamilyHeroArt";
 import { hasFamilyImage } from "@/lib/assets";
 
 export const metadata: Metadata = {
-  title: "Pehchaan Code | Pehchaan",
+  title: "Family Code | Pehchaan",
   description: "A voice can be copied. Your family's secret code cannot. Check a caller's Pehchaan code before you pay.",
 };
 

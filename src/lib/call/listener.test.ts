@@ -175,3 +175,19 @@ test("tells the person when the browser cannot listen in Hindi", () => {
   assert.equal(errors.length, 1);
   assert.match(errors[0], /cannot listen in Hindi/);
 });
+
+test("errors pass the browser's error code, so the page can tell a blocked microphone apart", () => {
+  FakeRecognition.instances = [];
+  const codes: string[] = [];
+  const listener = createListener(FakeRecognition, ["en-IN"], {
+    onFinal() {},
+    onInterim() {},
+    onError: (_m, code) => codes.push(code),
+  });
+  listener.start();
+  FakeRecognition.instances[0].onerror?.({ error: "audio-capture" });
+  assert.deepEqual(codes, ["audio-capture"]);
+  listener.start();
+  for (let i = 0; i < 3; i++) FakeRecognition.instances[FakeRecognition.instances.length - 1].onend?.();
+  assert.deepEqual(codes, ["audio-capture", "stopped"]);
+});

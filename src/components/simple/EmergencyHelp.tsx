@@ -1,28 +1,25 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, ExternalLink, Phone } from "@/components/icons";
+import { ArrowRight, ExternalLink, LifeBuoy, Phone } from "@/components/icons";
 
 // Link-outs only. Pehchaan is not connected to 1930 or cybercrime.gov.in.
 export function EmergencyHelp() {
   return (
-    <section
-      aria-labelledby="emergency-help"
-      className="relative overflow-hidden rounded-[28px] border border-lime-400/25 bg-ink-1 p-6 sm:p-8"
-    >
+    <section aria-labelledby="emergency-help" className="surface p-6 sm:p-8">
       <div className="flex items-start gap-4">
-        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-lime-400/40 bg-lime-400/10 text-lime-400">
-          <AlertTriangle size={22} />
+        <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-peach-50 text-peach-700">
+          <LifeBuoy size={22} />
         </span>
         <div>
-          <h2 id="emergency-help" className="text-2xl font-bold">
+          <h2 id="emergency-help" className="text-[23px] font-semibold leading-tight">
             Lost money or shared details?
           </h2>
-          <p className="mt-2 text-[22px] leading-relaxed text-neutral-200">
+          <p className="mt-2 text-[20px] leading-relaxed text-olive-soft">
             If you suspect financial cyber fraud, report it immediately.
           </p>
         </div>
       </div>
       <a href="tel:1930" data-testid="call-1930" className="btn btn-primary mt-6">
-        <Phone size={24} />
+        <Phone size={22} />
         Call 1930
       </a>
       <a
@@ -30,18 +27,14 @@ export function EmergencyHelp() {
         target="_blank"
         rel="noopener noreferrer"
         data-testid="cybercrime-link"
-        className="btn btn-outline-lime mt-3 font-semibold"
+        className="btn btn-soft mt-3"
       >
         Report at cybercrime.gov.in
-        <ExternalLink size={20} />
+        <ExternalLink size={19} />
       </a>
-      <Link
-        href="/help"
-        data-testid="help-steps-link"
-        className="btn mt-3 font-semibold text-neutral-100 hover:bg-white/5"
-      >
+      <Link href="/help" data-testid="help-steps-link" className="btn btn-ghost mt-2">
         What to do now, step by step
-        <ArrowRight size={22} />
+        <ArrowRight size={20} />
       </Link>
     </section>
   );

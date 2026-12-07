@@ -1,14 +1,12 @@
-import type { Indicator, Stage } from "@/types/analysis";
-import { highlightSegments } from "@/lib/call/highlight";
+import type { Indicator } from "@/types/analysis";
+import { highlightSegments, stageTone } from "@/lib/call/highlight";
 import { STAGE_LABELS } from "@/lib/call/labels";
-import { STAGE_WEIGHTS } from "@/lib/rules/score";
 
-function markClass(stage: Stage): string {
-  const w = STAGE_WEIGHTS[stage];
-  if (w >= 25) return "bg-red-500/25 text-red-50 decoration-red-400 shadow-[inset_0_0_0_1px_rgb(248_113_113/0.45)]";
-  if (w >= 15) return "bg-amber-400/20 text-amber-50 decoration-amber-400 shadow-[inset_0_0_0_1px_rgb(251_191_36/0.4)]";
-  return "bg-white/10 text-white decoration-neutral-400 shadow-[inset_0_0_0_1px_rgb(245_245_245/0.3)]";
-}
+const MARK_STYLE = {
+  strong: "bg-terra-50 decoration-terracotta",
+  medium: "bg-peach-100/80 decoration-peach-700",
+  light: "bg-sage-50 decoration-sage-700",
+} as const;
 
 /** Shows text with the scam phrases marked. Each mark names its warning sign for screen readers. */
 export function HighlightedText({ text, indicators }: { text: string; indicators: readonly Indicator[] }) {
@@ -20,7 +18,7 @@ export function HighlightedText({ text, indicators }: { text: string; indicators
             key={i}
             data-stage={seg.stage}
             title={STAGE_LABELS[seg.stage]}
-            className={`rounded-md px-1 py-0.5 font-semibold underline decoration-2 underline-offset-[5px] [box-decoration-break:clone] ${markClass(seg.stage)}`}
+            className={`rounded-md px-1 py-0.5 font-medium text-olive underline decoration-2 underline-offset-[5px] [box-decoration-break:clone] ${MARK_STYLE[stageTone(seg.stage)]}`}
           >
             {seg.text}
             <span className="sr-only"> (warning sign: {STAGE_LABELS[seg.stage]})</span>

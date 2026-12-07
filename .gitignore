@@ -44,3 +44,9 @@ next-env.d.ts
 *.key
 .claude/settings.local.json
 *.log
+
+# Engine files copied from node_modules by scripts/copy-vendor.mjs
+/public/vendor/
+
+# local tool metadata
+/.freebuff/

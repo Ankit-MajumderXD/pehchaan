@@ -5,29 +5,64 @@ import { callReducer, initialCallState } from "@/lib/call/session";
 import { DEMO_SCRIPTS, getDemoScript } from "@/lib/call/demoScripts";
 import { scoreText } from "@/lib/rules/score";
 import { SPEECH_LANGUAGES, type SpeechLanguage } from "@/lib/call/recognition";
+import { describeMeterFailure } from "@/lib/audio/micMeter";
+import { deriveOrbState } from "@/lib/orb/orbModel";
 import { stopSpeaking } from "@/lib/speech";
-import { useSpeechRecognition } from "./useSpeechRecognition";
+import { FluidOrb } from "@/components/orb/FluidOrb";
+import { allSegments } from "@/lib/transcription/segments";
+import { buildTimeline, currentAlert } from "@/lib/intelligence/timeline";
+import { LiveTranscript } from "@/components/intelligence/LiveTranscript";
+import { SafetyAlert } from "@/components/intelligence/SafetyAlert";
+import { DetectionTimeline } from "@/components/intelligence/DetectionTimeline";
+import { useLiveTranscription } from "./useLiveTranscription";
+import { useMicLevel } from "./useMicLevel";
 import { CoachCard } from "./CoachCard";
-import { HighlightedText } from "./HighlightedText";
-import { Waveform, type WaveTone } from "./Waveform";
-import { AlertTriangle, Info, Lock, Mic, Phone, Play, Square } from "@/components/icons";
+import { AlertTriangle, MessageSquare, Mic, Play, Square } from "@/components/icons";
 
 /** Time between lines of a simulated call. */
 const DEMO_LINE_MS = 2800;
+/** How long the orb shows "Checking the conversation..." after listening stops. */
+const PROCESSING_MS = 1100;
 
 const UNSUPPORTED_MESSAGE =
-  "This browser cannot listen to calls. Try a simulated call below, or use “Check a message”.";
+  "This browser cannot listen to calls. Try a simulated call below, or paste a message instead.";
 
-/** active is false when the "Check a message" tab is open: listening and simulated calls pause. */
-export function ListenPanel({ active }: { active: boolean }) {
+/** Wall-clock time, for measuring when simulated lines arrive (called only from handlers and timers). */
+const nowMs = () => Date.now();
+
+/** Browser errors that mean the microphone itself cannot be used. */
+const BLOCKED_CODES = new Set(["not-allowed", "service-not-allowed", "audio-capture"]);
+
+type Props = {
+  /** False when the "paste a message" view is open: listening and simulated calls pause. */
+  active: boolean;
+  onPasteInstead: () => void;
+};
+
+export function ListenPanel({ active, onPasteInstead }: Props) {
   const [state, dispatch] = useReducer(callReducer, initialCallState);
-  const transcriptRef = useRef<HTMLDivElement>(null);
   const [lang, setLang] = useState<SpeechLanguage>("en-IN");
+  const [blocked, setBlocked] = useState(false);
+  const [processing, setProcessing] = useState(false);
+  const meter = useMicLevel();
+  const langRef = useRef(lang);
+  /** Some phones cannot share the microphone between speech-to-text and the sound meter. */
+  const meterRetried = useRef(false);
+  const demoStartedAt = useRef(0);
 
-  const mic = useSpeechRecognition({
-    onFinal: (text) => dispatch({ type: "FINAL", text }),
-    onInterim: (text) => dispatch({ type: "INTERIM", text }),
-    onError: (message) => dispatch({ type: "ERROR", message }),
+  const mic = useLiveTranscription({
+    onSegment: (segment) => dispatch({ type: "SEGMENT", segment }),
+    onError: (message, code) => {
+      if (code === "audio-capture" && meter.active && !meterRetried.current) {
+        // Give the microphone to speech-to-text alone and try once more, quietly.
+        meterRetried.current = true;
+        meter.stop();
+        if (mic.start(langRef.current)) return;
+      }
+      meter.stop();
+      if (BLOCKED_CODES.has(code)) setBlocked(true);
+      dispatch({ type: "ERROR", message });
+    },
   });
 
   const finalText = state.lines.join("\n");
@@ -35,201 +70,238 @@ export function ListenPanel({ active }: { active: boolean }) {
   // Scored locally, in this browser. Nothing is sent anywhere.
   const result = useMemo(() => scoreText(fullText), [fullText]);
   const finalIndicators = useMemo(() => scoreText(finalText).indicators, [finalText]);
+  const hasWords = fullText.trim().length > 0;
+  const segments = allSegments(state.transcript);
+  const timeline = useMemo(
+    () => buildTimeline(allSegments(state.transcript).map((s) => ({ ...s, origin: "speech" as const }))),
+    [state.transcript],
+  );
+  const alert = hasWords ? currentAlert(result, fullText) : null;
 
   // Play the next line of a simulated call.
   useEffect(() => {
     if (state.source !== "demo" || !state.running) return;
-    const id = window.setTimeout(() => dispatch({ type: "DEMO_NEXT" }), DEMO_LINE_MS);
+    const id = window.setTimeout(() => dispatch({ type: "DEMO_NEXT", atMs: nowMs() - demoStartedAt.current }), DEMO_LINE_MS);
     return () => window.clearTimeout(id);
   }, [state.source, state.running, state.lines.length]);
 
-  // Leaving this tab stops the microphone and any simulated call. The words stay on screen.
+  // Leaving this view stops the microphone and any simulated call. The words stay on screen.
   const { stop: stopMic } = mic;
+  const { stop: stopMeter } = meter;
   useEffect(() => {
     if (active) return;
     stopMic();
+    stopMeter();
     dispatch({ type: "STOP" });
-  }, [active, stopMic]);
+  }, [active, stopMic, stopMeter]);
 
-  // Keep the newest words in view.
+  // The short "checking" moment ends by itself.
   useEffect(() => {
-    const el = transcriptRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [fullText]);
+    if (!processing) return;
+    const id = window.setTimeout(() => setProcessing(false), PROCESSING_MS);
+    return () => window.clearTimeout(id);
+  }, [processing]);
 
   const listening = state.running && state.source === "mic";
   const demoPlaying = state.running && state.source === "demo";
   const demo = state.demoId ? getDemoScript(state.demoId) : undefined;
 
-  function startListening() {
-    mic.abort();
+  const orb = deriveOrbState({
+    supported: mic.supported,
+    blocked,
+    listening,
+    simulating: demoPlaying,
+    meterActive: meter.active,
+    voice: meter.voice,
+    processing,
+    risk: hasWords ? result.riskLevel : null,
+  });
+
+  async function startListening() {
+    // "Continue listening" keeps the session (and its clock); a fresh start begins a new one.
+    const continuing = state.source === "mic" && state.lines.length > 0;
+    if (!continuing) mic.abort();
+    meter.stop();
+    stopSpeaking();
+    setBlocked(false);
+    setProcessing(false);
+    meterRetried.current = false;
+    langRef.current = lang;
     dispatch({ type: "START_MIC" });
-    if (!mic.start(lang)) dispatch({ type: "ERROR", message: UNSUPPORTED_MESSAGE });
+    if (!mic.start(lang)) {
+      dispatch({ type: "ERROR", message: UNSUPPORTED_MESSAGE });
+      return;
+    }
+    // The sound meter only drives the orb. If it fails, speech-to-text keeps working.
+    const r = await meter.start();
+    if (!r.ok && (r.reason === "denied" || r.reason === "no-device")) {
+      mic.abort();
+      setBlocked(true);
+      dispatch({ type: "ERROR", message: describeMeterFailure(r.reason) });
+    }
   }
 
   function stop() {
     if (state.source === "mic") mic.stop();
+    meter.stop();
+    if (hasWords) setProcessing(true);
     dispatch({ type: "STOP" });
   }
 
   function startDemo(id: string) {
     mic.abort();
+    meter.stop();
     stopSpeaking();
+    setProcessing(false);
+    demoStartedAt.current = nowMs();
     dispatch({ type: "START_DEMO", id });
   }
 
   function reset() {
     mic.abort();
+    meter.stop();
     stopSpeaking();
+    setProcessing(false);
+    setBlocked(false);
     dispatch({ type: "RESET" });
   }
 
-  const hasWords = fullText.trim().length > 0;
-  const danger = hasWords && (result.riskLevel === "HIGH" || result.riskLevel === "CRITICAL");
-  const waveTone: WaveTone = danger ? "danger" : listening ? "live" : demoPlaying ? "sim" : "idle";
+  const unavailable = orb.activity === "unavailable";
+  const canListen = mic.supported !== false;
+  const showTranscript = state.running || hasWords;
 
   return (
-    <div className="space-y-6">
-      <section aria-label="Listening controls" className="surface overflow-hidden p-5 sm:p-7">
-        <div className="flex items-center justify-between gap-3">
-          <p className="eyebrow">
-            <Phone size={16} />
-            Call console
+    <div>
+      <section aria-label="Call listening" className="flex flex-col items-center text-center">
+        <div aria-live="polite" data-testid="call-status" className="min-h-[7.5rem] px-2">
+          <h1 data-testid="orb-title" className="display text-balance text-[44px] sm:text-[60px]">
+            {orb.title}
+          </h1>
+          <p data-testid="orb-detail" className="mx-auto mt-2 max-w-md text-balance text-[20px] leading-snug text-olive-soft">
+            {orb.detail}
           </p>
-          <StatusPill listening={listening} demoPlaying={demoPlaying} />
-        </div>
-        <div className="mt-4">
-          <Waveform tone={waveTone} active={state.running} />
         </div>
 
-        {mic.supported === false && (
-          <p data-testid="mic-unsupported" className="notice-amber mt-5 flex gap-3 p-5 text-[22px] leading-relaxed">
-            <Info size={24} className="mt-1 shrink-0 text-amber-300" />
-            <span>{UNSUPPORTED_MESSAGE}</span>
-          </p>
-        )}
+        <FluidOrb
+          activity={orb.activity}
+          tone={orb.tone}
+          getLevel={meter.getLevel}
+          pulse={state.lines.length}
+          className="mt-2 w-[min(80vw,380px)]"
+        />
 
-        {mic.supported !== false && (
-          <LanguagePicker value={lang} onChange={setLang} disabled={state.running} />
-        )}
-
-        {(state.running || mic.supported !== false) && (
-          <div className="mt-5">
-            {state.running ? (
-              <button
-                type="button"
-                onClick={stop}
-                data-testid="stop-listening"
-                className="btn btn-lg border border-line-strong bg-ink-3 text-[26px] text-white hover:border-lime-400/60"
-              >
-                <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-lime-400 text-neutral-950 shadow-[0_0_0_6px_rgb(198_255_0/0.15)]">
-                  <Square size={16} className="text-neutral-950" />
-                </span>
-                {demoPlaying ? "Stop simulated call" : "Stop listening"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={startListening}
-                disabled={mic.supported === null}
-                data-testid="start-listening"
-                className="btn btn-primary btn-lg text-[26px]"
-              >
-                <Mic size={28} />
-                {state.source === "mic" && state.lines.length > 0 ? "Continue listening" : "Start listening"}
-              </button>
-            )}
-            {mic.supported !== false && (
-              <p className="mt-3 text-center text-lg text-neutral-400">Put the call on speaker and keep this phone close to it.</p>
-            )}
-          </div>
-        )}
-
-        <p aria-live="polite" data-testid="call-status" className="mt-4 min-h-8 text-center text-[20px] font-semibold">
-          {listening && (
-            <span className="inline-flex items-center gap-3 text-lime-300">
-              <LiveBars />
-              Listening…
-            </span>
-          )}
+        <div className="flex min-h-10 flex-wrap items-center justify-center gap-2">
+          {listening && <MicIndicator soundShown={meter.active} voice={meter.voice} lang={lang} />}
           {state.source === "demo" && demo && (
-            <span className="inline-flex flex-wrap items-center justify-center gap-2 text-lime-200">
+            <span className="inline-flex flex-wrap items-center justify-center gap-2 text-[17px] text-olive-soft">
               <span className="badge badge-sim">Simulated</span>
               {demo.title}
-              {demoPlaying ? "…" : " (finished)"}
+              {demoPlaying ? "" : " (finished)"}
             </span>
           )}
-        </p>
+        </div>
+
+        <div className="mt-4 w-full max-w-md space-y-3">
+          {unavailable && !state.running ? (
+            <UnavailableActions blocked={blocked} onRetry={startListening} onPasteInstead={onPasteInstead} />
+          ) : state.running ? (
+            <button type="button" onClick={stop} data-testid="stop-listening" className="btn btn-primary btn-lg">
+              <Square size={18} />
+              {demoPlaying ? "Stop simulated call" : "Stop Listening"}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => void startListening()}
+                disabled={mic.supported === null}
+                data-testid="start-listening"
+                className="btn btn-primary btn-lg"
+              >
+                <Mic size={26} />
+                {state.source === "mic" && state.lines.length > 0 ? "Continue listening" : "Start listening"}
+              </button>
+              <p className="text-[17px] leading-snug text-olive-soft">Put the call on speaker and keep this phone close to it.</p>
+            </>
+          )}
+          {!unavailable && (
+            <button type="button" onClick={onPasteInstead} data-testid="tab-message" className="btn btn-ghost min-h-14 text-[18px]">
+              <MessageSquare size={19} />
+              Paste a message instead
+            </button>
+          )}
+        </div>
       </section>
 
-      {state.error && (
-        <p role="alert" data-testid="call-error" className="notice-amber flex gap-3 p-5 text-[22px] leading-relaxed">
-          <AlertTriangle size={24} className="mt-1 shrink-0 text-amber-300" />
+      {state.error && !unavailable && (
+        <p role="alert" data-testid="call-error" className="notice-warm mt-6 flex gap-3 p-5 text-[20px] leading-relaxed">
+          <AlertTriangle size={22} className="mt-1 shrink-0 text-peach-700" />
           <span>{state.error}</span>
         </p>
       )}
 
-      <CoachCard
-        result={result}
-        waiting={!hasWords}
-        waitingText="Warnings will appear here as soon as Pehchaan hears scam signs."
-      />
-
-      {hasWords && (
-        <section aria-labelledby="transcript-title" className="surface overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <h2 id="transcript-title" className="text-xl font-bold">
-              {state.source === "demo" ? "What the caller said (simulated)" : "What Pehchaan heard"}
-            </h2>
-            {state.running && <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500 motion-safe:animate-pulse" />}
-          </div>
-          <div
-            ref={transcriptRef}
-            data-testid="transcript"
-            className="max-h-80 overflow-y-auto whitespace-pre-wrap bg-ink-0/60 px-5 py-4 text-[22px] leading-[1.7] text-neutral-100"
-          >
-            <HighlightedText text={finalText} indicators={finalIndicators} />
-            {state.interim && (
-              <span className="text-neutral-400">
-                {finalText ? "\n" : ""}
-                <HighlightedText text={state.interim} indicators={result.indicators} />
-              </span>
-            )}
-          </div>
-          <p className="flex items-center gap-2 border-t border-line px-5 py-3 text-base text-neutral-400">
-            <Lock size={16} className="shrink-0" />
-            Speech-to-text can mishear words. Not saved anywhere.
-          </p>
-        </section>
+      {alert && (
+        <div className="mt-6">
+          <SafetyAlert alert={alert} />
+        </div>
       )}
 
-      {(hasWords || state.error) && (
-        <button type="button" onClick={reset} data-testid="reset" className="btn btn-secondary font-semibold">
+      {(showTranscript || canListen) && (
+        <div className="mt-6">
+          <LiveTranscript
+            title={state.source === "demo" ? "Live transcript · Simulated" : "Live transcript"}
+            segments={segments}
+            committedIndicators={finalIndicators}
+            partialIndicators={result.indicators}
+            live={state.running}
+            emptyText="Your conversation will appear here once you start listening."
+            headerExtra={canListen ? <LanguagePicker value={lang} onChange={setLang} disabled={state.running} /> : undefined}
+            onClear={() => {
+              stopSpeaking();
+              dispatch({ type: "CLEAR" });
+            }}
+          />
+        </div>
+      )}
+
+      {hasWords && (
+        <div className="mt-6 space-y-6">
+          <CoachCard result={result} />
+          <DetectionTimeline events={timeline} />
+        </div>
+      )}
+
+      {(hasWords || state.error) && !state.running && (
+        <button type="button" onClick={reset} data-testid="reset" className="btn btn-secondary mt-6">
           Clear and start over
         </button>
       )}
 
-      <section aria-labelledby="demo-title" className="surface p-6 sm:p-7">
-        <h2 id="demo-title" className="flex items-center gap-3 text-2xl font-bold">
-          <span className="icon-tile">
-            <Play size={20} />
+      <section aria-labelledby="demo-title" className="surface-quiet mt-10 p-6 sm:p-7">
+        <h2 id="demo-title" className="flex items-center gap-3 text-[22px] font-semibold">
+          <span className="icon-tile bg-paper">
+            <Play size={18} />
           </span>
           Try a simulated call
         </h2>
-        <p className="mt-3 text-lg text-neutral-300">
-          See how Pehchaan warns you. Made-up callers, no microphone needed.
+        <p className="mt-2 text-[18px] text-olive-soft">
+          See how Pehchaan helps. Made-up callers, no microphone needed. For a spoken, presentation-ready version, open the{" "}
+          <a href="/demo" data-testid="call-demo-link" className="link">
+            Live Demo Lab
+          </a>
+          .
         </p>
-        <div className="mt-5 space-y-3">
+        <div className="mt-4 space-y-2.5">
           {DEMO_SCRIPTS.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => startDemo(s.id)}
               data-testid={`demo-${s.id}`}
-              className="group flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line-strong bg-white/[0.02] px-4 py-3 text-left text-[19px] font-semibold text-neutral-100 transition hover:border-lime-400/60 hover:bg-lime-500/10"
+              className="group flex min-h-16 w-full items-center gap-3 rounded-2xl bg-paper px-4 py-3 text-left text-[19px] font-medium text-olive shadow-[var(--shadow-soft)] transition hover:bg-sage-50"
             >
-              <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime-500/15 text-lime-200 ring-1 ring-lime-400/40 transition group-hover:bg-lime-500/25">
-                <Play size={18} />
+              <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sage-50 text-sage-700 transition group-hover:bg-paper">
+                <Play size={16} />
               </span>
               <span className="flex-1">
                 <span className="badge badge-sim mb-1">Simulated</span>
@@ -243,60 +315,63 @@ export function ListenPanel({ active }: { active: boolean }) {
   );
 }
 
-function StatusPill({ listening, demoPlaying }: { listening: boolean; demoPlaying: boolean }) {
-  if (listening)
-    return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-lime-400/40 bg-lime-400/10 px-3 py-1 text-sm font-bold text-lime-200">
-        <span className="h-2 w-2 rounded-full bg-lime-400 motion-safe:animate-pulse" />
-        Live
-      </span>
-    );
-  if (demoPlaying)
-    return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-lime-400/40 bg-lime-500/10 px-3 py-1 text-sm font-bold text-lime-200">
-        <span className="h-2 w-2 rounded-full bg-lime-300 motion-safe:animate-pulse" />
-        Playing
-      </span>
-    );
+function MicIndicator({ soundShown, voice, lang }: { soundShown: boolean; voice: boolean; lang: SpeechLanguage }) {
+  const label = SPEECH_LANGUAGES.find((l) => l.id === lang)?.label ?? "English";
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 text-sm font-bold text-neutral-400">
-      <span className="h-2 w-2 rounded-full bg-neutral-500" />
-      Idle
+    <span data-testid="mic-indicator" className="mt-1 inline-flex items-center gap-2 rounded-full bg-paper px-4 py-1.5 text-[16px] font-medium text-olive shadow-[var(--shadow-soft)]">
+      <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${voice ? "bg-sage-700" : "bg-sage-300"} motion-safe:animate-breathe`} />
+      <Mic size={16} className="text-sage-700" />
+      Live · Listening <span className="font-normal text-olive-soft">· {label}</span>
+      {soundShown && <span className="sr-only">{voice ? ", hearing voice" : ", quiet"}</span>}
     </span>
   );
 }
 
-function LiveBars() {
-  return (
-    <span aria-hidden="true" className="flex h-5 items-end gap-[3px]">
-      {[0, 150, 300, 450].map((d) => (
-        <span key={d} className="w-[4px] rounded-full bg-lime-400 h-full motion-safe:animate-live-bar" style={{ animationDelay: `${d}ms` }} />
-      ))}
-    </span>
-  );
-}
-
-/** Which language the browser should listen for. Locked while listening; applies to the next start. */
-function LanguagePicker({
-  value,
-  onChange,
-  disabled,
+function UnavailableActions({
+  blocked,
+  onRetry,
+  onPasteInstead,
 }: {
-  value: SpeechLanguage;
-  onChange: (lang: SpeechLanguage) => void;
-  disabled: boolean;
+  blocked: boolean;
+  onRetry: () => void;
+  onPasteInstead: () => void;
 }) {
   return (
-    <div className="mt-5">
-      <p id="speech-language-label" className="text-lg font-semibold text-neutral-200">
+    <div data-testid="mic-unavailable" className="space-y-3">
+      <button type="button" onClick={onPasteInstead} data-testid="tab-message" className="btn btn-primary btn-lg">
+        <MessageSquare size={24} />
+        Check a message instead
+      </button>
+      {blocked && (
+        <>
+          <button type="button" onClick={onRetry} data-testid="start-listening" className="btn btn-secondary">
+            <Mic size={22} />
+            Try the microphone again
+          </button>
+          <p className="text-[17px] leading-snug text-olive-soft">
+            If you blocked it, allow the microphone in your browser&apos;s site settings first.
+          </p>
+        </>
+      )}
+      {!blocked && <p data-testid="mic-unsupported" className="text-[17px] leading-snug text-olive-soft">{UNSUPPORTED_MESSAGE}</p>}
+    </div>
+  );
+}
+
+/** Which language the browser should listen for. Applies to the next start; locked while listening. */
+function LanguagePicker({ value, onChange, disabled }: { value: SpeechLanguage; onChange: (lang: SpeechLanguage) => void; disabled: boolean }) {
+  return (
+    <div className="w-full sm:w-auto">
+      <span id="speech-language-label" className="sr-only">
         Language the caller is speaking
-      </p>
+      </span>
       <div
         role="radiogroup"
         aria-labelledby="speech-language-label"
+        aria-describedby="speech-language-note"
         data-testid="speech-language"
         data-value={value}
-        className="segmented mt-2 grid-cols-2"
+        className="segmented grid-cols-2 p-1"
       >
         {SPEECH_LANGUAGES.map((l) => (
           <button
@@ -307,16 +382,16 @@ function LanguagePicker({
             disabled={disabled}
             onClick={() => onChange(l.id)}
             data-testid={`lang-${l.id}`}
-            className="segment text-[19px] disabled:cursor-not-allowed disabled:opacity-60"
+            className="segment min-h-12 px-4 text-[16px] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {l.label}
+            {l.id === "hi-IN" ? "Hindi" : "English"}
           </button>
         ))}
       </div>
-      <p data-testid="speech-language-note" className="mt-2 text-base leading-relaxed text-neutral-400">
+      <p id="speech-language-note" data-testid="speech-language-note" className={value === "hi-IN" ? "mt-1.5 max-w-xs text-[14px] leading-snug text-olive-soft" : "sr-only"}>
         {value === "hi-IN"
-          ? "Hindi works best when the caller mostly speaks Hindi. Mixed Hindi and English may not be written down correctly. Support depends on your browser."
-          : "Best for English. For a caller who mostly speaks Hindi, choose Hindi. Accuracy depends on your browser."}
+          ? "Works best when the caller mostly speaks Hindi. Mixed Hindi and English may not be written down correctly."
+          : "For a caller who mostly speaks Hindi, choose Hindi. Accuracy depends on your browser."}
       </p>
     </div>
   );

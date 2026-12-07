@@ -1,104 +1,90 @@
 import Image from "next/image";
 import { HERO_IMAGE } from "@/lib/assets";
-import { Phone, ShieldCheck } from "@/components/icons";
+import { Key, Phone, ShieldCheck, Users } from "@/components/icons";
 
-// The home page's story panel: "a calm shield against a loud call".
-// Shows the hero artwork when it is available on this build, otherwise a built-in simulated call card.
+// The home page's story: what the "hook" feels like, and how Pehchaan answers it calmly.
+// Uses the approved artwork when it is in this build; otherwise a built-in simulated call.
 
-function Tagline() {
+const ANSWERS = [
+  { Icon: ShieldCheck, text: "Notice the pressure: urgency, secrecy, a demand to pay." },
+  { Icon: Key, text: "Ask for their Family Code. A cloned voice can't know it." },
+  { Icon: Users, text: "Call someone you trust before any money moves." },
+];
+
+export function HomeVisual({ imageAvailable }: { imageAvailable: boolean }) {
   return (
-    <p className="text-balance font-serif text-[30px] italic leading-[1.1] text-white sm:text-[34px]">
-      AI can clone a voice. <span className="text-lime-400">It can&apos;t clone a secret.</span>
-    </p>
+    <section aria-labelledby="story-title" className="grid items-center gap-8 rounded-[36px] bg-cream-deep p-6 sm:p-10 lg:grid-cols-2 lg:gap-12">
+      {imageAvailable ? <Artwork /> : <SimulatedCall />}
+      <div>
+        <p className="eyebrow">The hook</p>
+        <h2 id="story-title" className="display mt-3 text-balance text-[36px] sm:text-[44px]">
+          A voice you trust. Panic. A demand to pay now.
+        </h2>
+        <p className="mt-4 text-[19px] leading-relaxed text-olive-soft">
+          Scammers can copy a loved one&apos;s voice from a short clip. The voice may sound right, but the tricks behind it
+          stay the same.
+        </p>
+        <ul className="mt-6 space-y-3">
+          {ANSWERS.map(({ Icon, text }) => (
+            <li key={text} className="flex items-start gap-3 text-[19px] leading-snug text-olive">
+              <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper text-sage-700">
+                <Icon size={18} />
+              </span>
+              <span className="pt-1.5">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
-export function HomeVisual({ imageAvailable }: { imageAvailable: boolean }) {
-  return imageAvailable ? <ArtworkCard /> : <SimulatedCallCard />;
-}
-
-function ArtworkCard() {
+function Artwork() {
   return (
-    <figure
-      data-testid="home-visual"
-      data-variant="artwork"
-      className="relative isolate overflow-hidden rounded-[32px] border border-white/10 bg-ink-1 shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)] lg:rotate-[1.2deg]"
-    >
-      <div className="relative aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-[3/4]">
+    <figure data-testid="home-visual" data-variant="artwork" className="relative mx-auto w-full max-w-sm overflow-hidden rounded-[28px] bg-paper">
+      <div className="relative aspect-[4/5] w-full">
         <Image
           src={HERO_IMAGE}
-          alt="Illustration of a woman surrounded by hands pressing red telephones to her ears: the pressure of a scam call."
+          alt="Illustration of a woman surrounded by many hands pressing telephones to her ears: the pressure of a scam call."
           fill
-          preload
-          sizes="(min-width: 1024px) 440px, (min-width: 640px) 600px, 100vw"
-          className="object-cover object-[50%_18%]"
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 380px, 90vw"
+          className="object-cover object-[50%_20%] mix-blend-multiply"
         />
-        {/* Mobile: a short fade into the caption panel. Desktop: a deep scrim behind the overlaid caption. */}
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-1 to-transparent lg:h-full lg:bg-[linear-gradient(to_top,var(--bg-0)_0%,rgb(8_8_8/0.92)_32%,rgb(8_8_8/0.4)_58%,transparent_75%)]" />
       </div>
-      <figcaption className="relative px-6 pb-6 pt-2 sm:px-7 lg:absolute lg:inset-x-0 lg:bottom-0 lg:p-7">
-        <p className="eyebrow">
-          <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
-          The hook
-        </p>
-        <p className="mt-2 text-lg leading-snug text-neutral-200">A voice you trust. Panic. A demand to pay now.</p>
-        <div className="mt-3">
-          <Tagline />
-        </div>
-      </figcaption>
     </figure>
   );
 }
 
 /** Built-in fallback: a simulated incoming call, the pressure it applies, and the calm answer. */
-function SimulatedCallCard() {
-  const pressure = [
-    { text: "“Papa, accident ho gaya…”", tone: "border-amber-400/40 bg-amber-400/10 text-amber-100" },
-    { text: "“Send money on UPI right now.”", tone: "border-red-400/45 bg-red-500/12 text-red-100" },
-    { text: "“Don't tell Mummy.”", tone: "border-red-400/45 bg-red-500/12 text-red-100" },
-  ];
+function SimulatedCall() {
+  const pressure = ["“Papa, accident ho gaya…”", "“Send money on UPI right now.”", "“Don't tell Mummy.”"];
   return (
-    <figure
-      data-testid="home-visual"
-      data-variant="simulated"
-      className="relative isolate overflow-hidden rounded-[32px] border border-line bg-gradient-to-b from-ink-2 to-ink-1 p-6 shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)] sm:p-7"
-    >
-      
-      <div className="relative flex items-center justify-between">
+    <figure data-testid="home-visual" data-variant="simulated" className="surface mx-auto w-full max-w-sm p-6">
+      <div className="flex items-center justify-between">
         <span className="badge badge-sim">Simulated</span>
-        <span className="text-sm font-semibold text-neutral-400">Incoming call</span>
+        <span className="text-[14px] font-medium text-olive-soft">Incoming call</span>
       </div>
-
-      <div className="relative mt-5 flex items-center gap-4">
-        <span aria-hidden="true" className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-neutral-600 to-neutral-800 text-xl font-bold text-white">
+      <div className="mt-5 flex items-center gap-4">
+        <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full bg-sage-50 text-xl font-semibold text-sage-700">
           R
-          <span className="absolute inset-0 rounded-full ring-2 ring-white/40" />
         </span>
         <div>
-          <p className="text-[22px] font-bold text-white">“Rohan” (son)</p>
-          <p className="flex items-center gap-1.5 text-base text-neutral-400">
-            <Phone size={15} /> Unknown number · calling…
+          <p className="text-[21px] font-semibold">“Rohan” (son)</p>
+          <p className="flex items-center gap-1.5 text-[15px] text-olive-soft">
+            <Phone size={14} /> Unknown number
           </p>
         </div>
       </div>
-
-      <ul className="relative mt-5 space-y-2" aria-label="What the caller says">
+      <ul className="mt-5 space-y-2" aria-label="What the caller says">
         {pressure.map((p) => (
-          <li key={p.text} className={`w-fit max-w-full rounded-2xl rounded-tl-md border px-4 py-2.5 text-[18px] font-semibold ${p.tone}`}>
-            {p.text}
+          <li key={p} className="w-fit max-w-full rounded-2xl rounded-tl-md bg-peach-50 px-4 py-2.5 text-[17px] text-olive">
+            {p}
           </li>
         ))}
       </ul>
-
-      <div className="relative mt-4 flex items-start gap-3 rounded-2xl border border-lime-400/40 bg-lime-400/[0.06] p-4">
-        <ShieldCheck size={24} className="mt-0.5 shrink-0 text-lime-300" />
-        <p className="text-[18px] font-semibold leading-snug text-white">
-          Pehchaan: Ask for their Pehchaan code before you do anything.
-        </p>
-      </div>
-
-      <figcaption className="relative mt-6 border-t border-line pt-5">
-        <Tagline />
+      <figcaption className="mt-4 flex items-start gap-3 rounded-2xl bg-sage-50 p-4 text-[17px] font-medium leading-snug">
+        <ShieldCheck size={22} className="mt-0.5 shrink-0 text-sage-700" />
+        Pehchaan: Ask for their Family Code before you do anything.
       </figcaption>
     </figure>
   );

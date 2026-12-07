@@ -216,6 +216,68 @@ const RAW_STAGE_PATTERNS: readonly StagePattern[] = [
     pattern: /\bkyc\b/i,
     explanation: "'KYC update' calls are a common bank-impersonation scam.",
   },
+  // Demo Lab additions: common phrasings found missing (existing patterns above are unchanged).
+  {
+    stage: "PAYMENT",
+    pattern: /\b(?:send|transfer|pay|deposit)\s+(?:the\s+|this\s+|a\s+|your\s+)?(?:verification|security|refundable|clearance|processing|settlement|penalty)\s+(?:amount|money|fee|deposit|charges?)\b/i,
+    explanation: "Paying a 'verification' or 'security' amount is a common scam demand.",
+  },
+  {
+    stage: "PAYMENT",
+    pattern: /\b(?:payment|request|collect request)\s+approve\s+kar\w*/i,
+    explanation: "Approving a payment request sends money out of your account.",
+  },
+  {
+    stage: "FEAR",
+    pattern: /\b(?:identity|aadhaar|aadhar|name|account|number|sim|pan)\s+(?:has been|is|was|have been)\s+(?:linked|connected|involved|used)\s+(?:to|with|in)\s+(?:a\s+|an\s+)?(?:suspicious|illegal|fraudulent|criminal|money laundering)\b/i,
+    explanation: "Saying your identity is linked to a crime is a scare tactic used by fake police.",
+  },
+  // Intelligence 2.0 additions (existing patterns above are unchanged).
+  {
+    stage: "PAYMENT",
+    pattern: /\b(?:verification|processing|registration|clearance|release|security|unlock(?:ing)?|activation) (?:fee|charges?|deposit)\b|\bpay (?:the |a |this )?(?:fee|fine|penalty|charges)\b/i,
+    explanation: "Paying a 'fee' to unlock, verify or release something is a common scam.",
+  },
+  {
+    stage: "PAYMENT",
+    pattern: /\bcollect request\b|\b(?:accept|approve) (?:the |this |my )?(?:payment )?request\b/i,
+    explanation: "Approving a UPI 'collect request' sends money out of your account.",
+  },
+  {
+    stage: "PAYMENT",
+    pattern: /\b(?:tell|read|share|give|send|say|forward)(?: me| us)? (?:the |your |that )?(?:verification|security|confirmation) code\b|\b(?:tell|share|give|send|enter|type)(?: me| us)? (?:your |the )?(?:password|net ?banking (?:password|details|login)|banking (?:credentials|details|password)|login (?:details|credentials))\b/i,
+    explanation: "Nobody genuine asks you to read out a code or share a password.",
+  },
+  {
+    stage: "PAYMENT",
+    pattern: /\b(?:open|click|tap) (?:on )?(?:this |the |that )?link\b|\blink (?:open|khol\w*|par click)\b/i,
+    explanation: "Links sent during a call or message often lead to fake payment or login pages.",
+  },
+  {
+    stage: "PAYMENT",
+    pattern: /\botp (?:share|bata\w*|bhej\w*|de ?do|dedo|batao|bol\w*)\b/i,
+    explanation: "No real bank, agency or relative needs your OTP.",
+  },
+  {
+    stage: "SECRECY",
+    pattern: new RegExp(`\\b${DONT} (?:speak|talk) (?:to|with) (?:anyone|anybody|your|family|the police|police|anyone else)\\b|\\bsecret (?:investigation|operation|inquiry|enquiry)\\b|\\bconfidential (?:investigation|matter|case)\\b`, "i"),
+    explanation: "They want you to keep this secret from people who could help.",
+  },
+  {
+    stage: "AUTHORITY",
+    pattern: /\bgovernment (?:verification|department|officer|official|scheme)\b|\b(?:tax|income tax|telecom|cyber ?crime) department\b|\b(?:i am|i'm|this is) (?:calling )?from (?:the )?(?:police|bank|cyber ?cell|customs|trai)\b/i,
+    explanation: "They claim to be from a government department or your bank.",
+  },
+  {
+    stage: "FEAR",
+    pattern: /\b(?:account|card|sim|number|aadhaar|connection|pan)\s+(?:will be\s+|is\s+|has been\s+|ho jayega\s+)?(?:disconnected|cancell?ed|closed|seized|terminated)\b|\blegal action\b|\b(?:case|complaint|fir) (?:will be |has been )?(?:filed|registered|lodged)\b/i,
+    explanation: "They threaten legal action or disconnection to scare you.",
+  },
+  {
+    stage: "URGENCY",
+    pattern: /\bbefore (?:midnight|tonight|the end of (?:the )?day|\d{1,2} ?(?:am|pm))\b|\b(?:by|before) tonight\b|\btoday itself\b|\baaj hi\b|\bact now\b|\bwithin (?:three|five|fifteen|twenty|thirty|few)\s*(?:minutes?|mins?|hours?)\b/i,
+    explanation: "They set a deadline so you do not stop to think.",
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -378,9 +440,33 @@ const DEVANAGARI_STAGE_PATTERNS: readonly StagePattern[] = [
   },
 ];
 
+const DEVANAGARI_EXTRA: readonly StagePattern[] = [
+  {
+    stage: "PAYMENT",
+    pattern: deva(`(?:लिंक|link) (?:खोल|ओपन|पर क्लिक)${ENDING}`),
+    explanation: "Links sent during a call or message often lead to fake payment or login pages.",
+  },
+  {
+    stage: "PAYMENT",
+    pattern: deva(`(?:वेरिफिकेशन|प्रोसेसिंग|रजिस्ट्रेशन) (?:फीस|शुल्क|चार्ज)`),
+    explanation: "Paying a 'fee' to unlock, verify or release something is a common scam.",
+  },
+  {
+    stage: "FEAR",
+    pattern: deva(`(?:सिम|आधार|खाता|अकाउंट|नंबर) (?:बंद|ब्लॉक|डिस्कनेक्ट)${ENDING}|कानूनी कार्रवाई`),
+    explanation: "They threaten to block or disconnect something to scare you.",
+  },
+  {
+    stage: "SECRECY",
+    pattern: deva(`(?:फ़ोन|कॉल) (?:मत|न) (?:काट|रख)${ENDING}`),
+    explanation: "They want to keep you on the line so you cannot check.",
+  },
+];
+
 export const STAGE_PATTERNS: readonly StagePattern[] = [
   ...RAW_STAGE_PATTERNS.map((p) => ({ ...p, pattern: flex(p.pattern) })),
   ...DEVANAGARI_STAGE_PATTERNS,
+  ...DEVANAGARI_EXTRA,
 ];
 
 /** Asks for OTP, PIN or screen access. Any match forces at least HIGH. */
@@ -388,6 +474,7 @@ export const CREDENTIAL_PATTERNS: readonly RegExp[] = [
   /\b(?:otp|one[-\s]?time password|cvv)\b/i,
   /\b(?:upi |atm )?pin\b(?!\s*code)/i,
   /\b(?:anydesk|any desk|team ?viewer|quick ?support|screen ?shar(?:e|ing)|share (?:your|the) screen)\b/i,
+  /\b(?:tell|read|share|give|send|say)(?: me| us)? (?:the |your )?(?:verification|security) code\b|\b(?:tell|share|give|send|enter|type)(?: me| us)? (?:your |the )?(?:password|net ?banking (?:password|details|login)|banking (?:credentials|password))\b/i,
 ].map(flex).concat([
   deva("ओटीपी|ओ टी पी|सीवीवी|वन टाइम पासवर्ड"),
   deva("(?:यूपीआई |एटीएम )?पिन(?! कोड)"),

@@ -3,101 +3,84 @@
 import { useSyncExternalStore } from "react";
 import type { RiskLevel, RiskResult, Stage } from "@/types/analysis";
 import { FLAG_COPY, LEVEL_COPY, STAGE_LABELS } from "@/lib/call/labels";
-import { STAGE_WEIGHTS } from "@/lib/rules/score";
+import { stageTone } from "@/lib/call/highlight";
 import { canSpeak, speak } from "@/lib/speech";
 import { AlertTriangle, Info, ShieldCheck, Volume } from "@/components/icons";
 
-const LEVEL_STYLES: Record<RiskLevel, string> = {
-  LOW: "border border-line-strong bg-gradient-to-b from-neutral-800 to-neutral-900 text-white",
-  MEDIUM: "bg-gradient-to-br from-amber-300 to-amber-500 text-neutral-950",
-  HIGH: "bg-gradient-to-br from-orange-400 to-orange-600 text-neutral-950",
-  CRITICAL:
-    "bg-gradient-to-br from-red-500 to-red-700 text-white ring-1 ring-red-300/40",
+// Calm safety feedback. Shows the level in words and the exact words that triggered it, never a number.
+// Colour is never the only signal: every level has its own label and icon.
+
+const LEVEL_STYLE: Record<RiskLevel, { card: string; accent: string; chip: string }> = {
+  LOW: { card: "bg-paper border border-line", accent: "text-sage-ink", chip: "bg-sage-50 text-sage-ink" },
+  MEDIUM: { card: "bg-peach-50", accent: "text-peach-700", chip: "bg-paper text-peach-700" },
+  HIGH: { card: "bg-peach-100", accent: "text-peach-700", chip: "bg-paper text-peach-700" },
+  CRITICAL: { card: "bg-terra-50", accent: "text-terra-ink", chip: "bg-paper text-terra-ink" },
 };
 
 const LEVELS: RiskLevel[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 
-function stageAccent(stage: Stage): string {
-  const w = STAGE_WEIGHTS[stage];
-  if (w >= 25) return "border-red-400 bg-red-500/[0.07]";
-  if (w >= 15) return "border-amber-400 bg-amber-400/[0.06]";
-  return "border-neutral-400 bg-white/[0.04]";
-}
+const SIGN_STYLE = {
+  strong: "border-terracotta",
+  medium: "border-peach-400",
+  light: "border-sage-300",
+} as const;
 
 const noopSubscribe = () => () => {};
 
-type Props = {
-  result: RiskResult;
-  /** True when there are no words yet: show a waiting message instead of a verdict. */
-  waiting: boolean;
-  waitingText: string;
-};
-
-export function CoachCard({ result, waiting, waitingText }: Props) {
+export function CoachCard({ result }: { result: RiskResult }) {
   const speechSupported = useSyncExternalStore(noopSubscribe, canSpeak, () => false);
-
-  if (waiting) {
-    return (
-      <section
-        data-testid="coach-card"
-        data-level="WAITING"
-        className="surface-quiet flex items-center gap-4 border-dashed p-6"
-      >
-        <span className="icon-tile">
-          <ShieldCheck size={22} />
-        </span>
-        <p className="text-[22px] leading-relaxed text-neutral-300">{waitingText}</p>
-      </section>
-    );
-  }
-
   const level = result.riskLevel;
   const copy = LEVEL_COPY[level];
+  const style = LEVEL_STYLE[level];
   const flagLines = result.flags.map((f) => FLAG_COPY[f]);
   const byStage = (stage: Stage) => result.indicators.filter((i) => i.stage === stage);
   const levelIndex = LEVELS.indexOf(level);
-  const Icon = level === "LOW" ? Info : AlertTriangle;
+  const Icon = level === "LOW" ? ShieldCheck : level === "MEDIUM" ? Info : AlertTriangle;
 
   return (
     <div className="space-y-4">
       <section
         data-testid="coach-card"
         data-level={level}
-        className={`animate-rise relative overflow-hidden rounded-[28px] p-6 sm:p-8 ${LEVEL_STYLES[level]} ${
-          level === "CRITICAL" ? "motion-safe:animate-ring-pulse" : ""
-        }`}
+        className={`animate-rise rounded-[28px] p-6 sm:p-8 ${style.card}`}
       >
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
-        <div className="relative flex items-center justify-between gap-3">
-          <p aria-live="polite" className="flex items-center gap-2.5 text-[20px] font-extrabold uppercase tracking-[0.08em]">
-            <Icon size={26} strokeWidth={2.4} className="shrink-0" />
-            {copy.title}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[16px] font-semibold ${style.chip}`}>
+            <Icon size={18} />
+            {copy.level} concern
+          </p>
+          {/* Level shown as filled steps plus the words above: never a bare score. */}
+          <span aria-hidden="true" className="flex gap-1.5">
+            {LEVELS.map((l, i) => (
+              <span key={l} className={`h-2 w-6 rounded-full ${i <= levelIndex ? "bg-current" : "bg-olive/10"} ${style.accent}`} />
+            ))}
+          </span>
+        </div>
+
+        <p aria-live="polite" data-testid="coach-note" className={`mt-4 text-balance text-[24px] font-semibold leading-snug sm:text-[26px] ${style.accent}`}>
+          {copy.note}
+        </p>
+
+        <div className="mt-5 rounded-2xl bg-paper/70 p-5">
+          <p className="text-[15px] font-semibold uppercase tracking-[0.1em] text-olive-soft">What to do now</p>
+          <p data-testid="coach-action" className="mt-1.5 text-balance text-[23px] font-semibold leading-snug text-olive">
+            {result.coachAction}
           </p>
         </div>
-        {/* Level meter: shows the level only, never a number. */}
-        <div className="relative mt-4 flex gap-1.5" aria-hidden="true">
-          {LEVELS.map((l, i) => (
-            <span
-              key={l}
-              className={`h-1.5 flex-1 rounded-full ${i <= levelIndex ? (level === "LOW" ? "bg-neutral-300" : "bg-current") : level === "LOW" ? "bg-white/10" : "bg-black/15"}`}
-            />
-          ))}
-        </div>
-        <p data-testid="coach-action" className="relative mt-5 text-balance text-[28px] font-bold leading-snug tracking-tight sm:text-[32px]">
-          {result.coachAction}
-        </p>
+
         {flagLines.map((line) => (
-          <p key={line} className="relative mt-4 rounded-2xl bg-black/15 p-4 text-[20px] font-semibold leading-relaxed">
+          <p key={line} className="mt-3 rounded-2xl bg-paper/70 p-5 text-[20px] leading-relaxed text-olive">
             {line}
           </p>
         ))}
+
         {speechSupported && (
           <button
             type="button"
-            onClick={() => speak([copy.title, result.coachAction, ...flagLines].join(". "))}
-            className="relative mt-5 inline-flex min-h-16 items-center gap-2 rounded-2xl border border-current/40 bg-black/10 px-5 text-[20px] font-semibold transition hover:bg-black/20"
+            onClick={() => speak([copy.note, result.coachAction, ...flagLines].join(" "))}
+            className="btn btn-ghost mt-3 w-auto px-4 text-[18px] text-olive"
           >
-            <Volume size={22} />
+            <Volume size={20} />
             Read advice aloud
           </button>
         )}
@@ -105,17 +88,17 @@ export function CoachCard({ result, waiting, waitingText }: Props) {
 
       {result.stages.length > 0 && (
         <section aria-labelledby="signs-title" className="surface p-6 sm:p-7">
-          <h2 id="signs-title" className="flex items-baseline justify-between gap-3 text-2xl font-bold">
-            Warning signs heard
-            <span className="rounded-full border border-line-strong px-3 py-0.5 text-base font-bold text-neutral-300">
-              {result.stages.length}
+          <h2 id="signs-title" className="flex items-baseline justify-between gap-3 text-[21px] font-semibold">
+            Why I&apos;m concerned
+            <span className="text-[16px] font-medium text-olive-soft">
+              {result.stages.length} sign{result.stages.length === 1 ? "" : "s"}
             </span>
           </h2>
-          <ul className="mt-5 space-y-3" data-testid="warning-signs">
+          <ul className="mt-4 space-y-3" data-testid="warning-signs">
             {result.stages.map((stage) => (
-              <li key={stage} data-stage={stage} className={`rounded-2xl border-l-4 py-3 pl-4 pr-3 ${stageAccent(stage)}`}>
-                <p className="text-[21px] font-semibold text-white">{STAGE_LABELS[stage]}</p>
-                <p className="mt-1 text-lg text-neutral-300">
+              <li key={stage} data-stage={stage} className={`border-l-[3px] py-1 pl-4 ${SIGN_STYLE[stageTone(stage)]}`}>
+                <p className="text-[20px] font-semibold text-olive">{STAGE_LABELS[stage]}</p>
+                <p className="mt-0.5 text-[18px] leading-relaxed text-olive-soft">
                   They said:{" "}
                   {byStage(stage)
                     .map((i) => `“${i.quote}”`)

@@ -74,7 +74,7 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
       {result ? (
         <div ref={resultRef} tabIndex={-1} className="space-y-4 outline-none">
           <ResultBanner result={result} />
-          <CoachCard result={result.risk} waiting={false} waitingText="" />
+          <CoachCard result={result.risk} />
           <button type="button" onClick={reset} data-testid="verify-again" className={secondaryButton}>
             Check another code
           </button>
@@ -82,7 +82,7 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
       ) : secret ? (
         <>
           <section aria-labelledby={`${id}-who`} className={card}>
-            <h2 id={`${id}-who`} className="flex items-center gap-3 text-2xl font-bold">
+            <h2 id={`${id}-who`} className="flex items-center gap-3 text-[23px] font-semibold">
               <span className="icon-tile">
                 <Users size={22} />
               </span>
@@ -98,22 +98,22 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
                     aria-checked={member?.id === m.id}
                     data-testid={`member-${m.id}`}
                     onClick={() => setSelected(m.id)}
-                    className={`flex min-h-16 items-center justify-center gap-2 rounded-2xl px-5 text-[22px] font-bold transition ${
+                    className={`flex min-h-16 items-center justify-center gap-2 rounded-full px-5 text-[21px] font-semibold transition-colors ${
                       member?.id === m.id
-                        ? "bg-lime-400 text-neutral-950"
-                        : "border border-line-strong text-neutral-200 hover:border-lime-400/60 hover:bg-white/5"
+                        ? "bg-sage-700 text-paper"
+                        : "border border-line-strong text-olive hover:bg-sage-50"
                     }`}
                   >
-                    {member?.id === m.id && <Check size={22} strokeWidth={3} className="text-neutral-950" />}
+                    {member?.id === m.id && <Check size={22} strokeWidth={2.6} />}
                     {m.name}
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-[20px] text-neutral-300">Add the family members who may call you.</p>
+              <p className="mt-2 text-[20px] text-olive-soft">Add the family members who may call you.</p>
             )}
             <form onSubmit={add} noValidate className="mt-5" data-testid="add-member-form">
-              <label htmlFor={`${id}-add`} className="block text-lg font-semibold text-neutral-300">
+              <label htmlFor={`${id}-add`} className="block text-[18px] font-medium text-olive-soft">
                 Add a family member (use the name they joined with)
               </label>
               <div className="mt-2 flex gap-3">
@@ -126,7 +126,7 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
                   className={`${input} mt-0 flex-1`}
                   placeholder="For example: Rohan"
                 />
-                <button type="submit" data-testid="add-member" className="btn btn-outline-lime w-auto px-5 text-[20px]">
+                <button type="submit" data-testid="add-member" className="btn btn-soft w-auto px-6 text-[20px]">
                   Add
                 </button>
               </div>
@@ -146,18 +146,18 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
                 onChange={(e) => setCode(e.target.value.replace(/[^\d\s-]/g, "").slice(0, 9))}
                 inputMode="numeric"
                 autoComplete="off"
-                className={`${input} min-h-20 text-center font-mono text-[38px] font-bold tracking-[0.3em]`}
+                className={`${input} min-h-20 text-center font-mono text-[38px] font-semibold tracking-[0.3em]`}
                 placeholder="000 000"
                 aria-describedby={`${id}-clock`}
               />
-              <p id={`${id}-clock`} className="mt-2 text-lg text-neutral-400">
+              <p id={`${id}-clock`} className="mt-2 text-[17px] leading-relaxed text-olive-soft">
                 Codes change every 30 seconds. If the two phones&apos; clocks are different by more than about half a
                 minute, a real code may not match. Then hang up and call them back on the number you saved.
               </p>
             </div>
             <div>
               <label htmlFor={`${id}-req`} className={label}>
-                What are they asking for? <span className="font-normal text-neutral-400">(optional)</span>
+                What are they asking for? <span className="font-normal text-olive-soft">(optional)</span>
               </label>
               <input
                 id={`${id}-req`}
@@ -181,7 +181,7 @@ export function VerifyCaller({ secret, members, onAddMember }: Props) {
           </form>
         </>
       ) : (
-        <p className={`${card} text-[22px] leading-relaxed text-neutral-200`} data-testid="verify-needs-family">
+        <p className={`${card} text-[20px] leading-relaxed text-olive-soft`} data-testid="verify-needs-family">
           To check a real caller, first set up your family on the “My family” tab. You can practise below.
         </p>
       )}
@@ -197,22 +197,23 @@ function ResultBanner({ result }: { result: Shown }) {
       data-testid="verify-result"
       data-matched={result.matched ? "true" : "false"}
       aria-live="assertive"
-      className={`animate-rise relative overflow-hidden rounded-[32px] p-6 sm:p-8 ${
-        result.matched
-          ? "bg-lime-400 text-neutral-950"
-          : "bg-gradient-to-br from-red-500 to-red-700 text-white ring-1 ring-red-300/40 shadow-[0_30px_70px_-25px_rgb(239_68_68/0.9)] motion-safe:animate-ring-pulse"
-      }`}
+      className={`animate-rise rounded-[32px] p-7 sm:p-9 ${result.matched ? "bg-sage-50" : "bg-terra-50"}`}
     >
-            <div className="relative flex items-center gap-3">
-        <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-black/15 ring-1 ring-white/25">
-          {result.matched ? <Check size={30} strokeWidth={3} /> : <X size={30} strokeWidth={3} />}
+      <div className="flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          className={`grid h-14 w-14 shrink-0 place-items-center rounded-full text-paper ${result.matched ? "bg-moss" : "bg-terracotta"}`}
+        >
+          {result.matched ? <Check size={28} strokeWidth={2.6} /> : <X size={28} strokeWidth={2.6} />}
         </span>
         <div>
-          {result.simulated && <p className="mb-1 inline-block rounded-full bg-black/20 px-2.5 py-0.5 text-sm font-extrabold uppercase tracking-wider">Simulated</p>}
-          <p className="text-base font-bold uppercase tracking-[0.1em] opacity-85">Caller says they are {result.who}</p>
+          {result.simulated && <span className="badge badge-sim mb-1">Simulated</span>}
+          <p className={`text-[16px] font-semibold uppercase tracking-[0.1em] ${result.matched ? "text-sage-ink" : "text-terra-ink"}`}>
+            {result.matched ? "Code matches" : "Code does not match"} · caller says they are {result.who}
+          </p>
         </div>
       </div>
-      <p className="relative mt-4 text-balance text-[30px] font-extrabold leading-tight tracking-tight sm:text-[36px]">{result.message}</p>
+      <p className="display mt-5 text-balance text-[32px] sm:text-[38px]">{result.message}</p>
     </section>
   );
 }
@@ -245,25 +246,25 @@ function Practice({ onResult }: { onResult: (r: Shown) => void }) {
 
   return (
     <section aria-labelledby="practice-title" className={card}>
-      <h2 id="practice-title" className="flex items-center gap-3 text-2xl font-bold">
+      <h2 id="practice-title" className="flex items-center gap-3 text-[23px] font-semibold">
         <span className="icon-tile">
           <Play size={20} />
         </span>
         Practise with a simulated call
       </h2>
-      <p className="mt-2 text-lg text-neutral-300">
+      <p className="mt-2 text-[18px] text-olive-soft">
         “{PRACTICE_NAME}” calls asking for money. Made-up family, nothing is saved.
       </p>
       <div className="mt-4 space-y-3">
         <button type="button" onClick={() => void run(true)} data-testid="practice-real" className={practiceButton}>
-          <Check size={22} strokeWidth={2.6} className="shrink-0 text-lime-300" />
+          <Check size={22} strokeWidth={2.6} className="shrink-0 text-moss" />
           <span className="flex-1">
             <Badge />
             <span className="block">The real {PRACTICE_NAME} reads his code</span>
           </span>
         </button>
         <button type="button" onClick={() => void run(false)} data-testid="practice-scammer" className={practiceButton}>
-          <AlertTriangle size={22} strokeWidth={2.4} className="shrink-0 text-red-300" />
+          <AlertTriangle size={22} strokeWidth={2.2} className="shrink-0 text-terra-ink" />
           <span className="flex-1">
             <Badge />
             <span className="block">A scammer guesses a code</span>
@@ -275,7 +276,7 @@ function Practice({ onResult }: { onResult: (r: Shown) => void }) {
 }
 
 const practiceButton =
-  "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line-strong bg-white/[0.02] px-4 py-3 text-left text-[19px] font-semibold text-neutral-100 transition hover:border-lime-400/60 hover:bg-lime-500/10";
+  "flex min-h-16 w-full items-center gap-3 rounded-2xl bg-cream px-4 py-3 text-left text-[19px] font-medium text-olive transition-colors hover:bg-sage-50";
 
 function Badge() {
   return (

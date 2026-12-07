@@ -45,13 +45,13 @@ export function SetupFamily({ onCreate, onJoinPayload }: Props) {
   return (
     <div className="space-y-8">
       <section aria-labelledby={`${id}-new`} className={card}>
-        <h2 id={`${id}-new`} className="flex items-center gap-3 text-2xl font-bold">
+        <h2 id={`${id}-new`} className="flex items-center gap-3 text-[23px] font-semibold">
           <span className="icon-tile">
             <Users size={22} />
           </span>
           Start a new family
         </h2>
-        <p className="mt-2 text-lg text-neutral-300">Do this on one phone. Then add the other phones.</p>
+        <p className="mt-2 text-[18px] text-olive-soft">Do this on one phone. Then add the other phones.</p>
         <form onSubmit={create} noValidate className="mt-5 space-y-5" data-testid="create-form">
           <div>
             <label htmlFor={`${id}-fam`} className={label}>
@@ -98,13 +98,13 @@ export function SetupFamily({ onCreate, onJoinPayload }: Props) {
       </section>
 
       <section aria-labelledby={`${id}-join`} className={card}>
-        <h2 id={`${id}-join`} className="flex items-center gap-3 text-2xl font-bold">
+        <h2 id={`${id}-join`} className="flex items-center gap-3 text-[23px] font-semibold">
           <span className="icon-tile">
             <QrCode size={22} />
           </span>
           Join your family
         </h2>
-        <p className="mt-2 text-lg text-neutral-300">
+        <p className="mt-2 text-[18px] text-olive-soft">
           Scan the family QR code with this phone&apos;s camera, or paste the family link here.
         </p>
         <form onSubmit={join} noValidate className="mt-5 space-y-5" data-testid="join-link-form">

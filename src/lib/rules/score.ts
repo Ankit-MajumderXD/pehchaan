@@ -19,6 +19,7 @@ import {
   VIDEO_PATTERN,
   toScanText,
 } from "./patterns.ts";
+import { allMatches, firstIntentMatch, isNegatedInContext, protectiveSentence } from "./context.ts";
 
 export const STAGE_WEIGHTS: Record<Stage, number> = {
   PAYMENT: 30,
@@ -78,12 +79,37 @@ function isStage(value: string): value is Stage {
   return (STAGES as readonly string[]).includes(value);
 }
 
-/** Rule-based evidence: the first match of each pattern, quoted from the original text. */
+/**
+ * Sentences holding protective advice about money or credentials ("Never share your OTP"),
+ * as [start, end] ranges. A secrecy phrase inside one of these is advice, not a scam instruction.
+ */
+function protectiveRanges(scan: string): [number, number][] {
+  const ranges: [number, number][] = [];
+  for (const { stage, pattern } of STAGE_PATTERNS) {
+    if (stage !== "PAYMENT") continue;
+    for (const m of allMatches(pattern, scan)) {
+      const end = m.index + m[0].length;
+      if (isNegatedInContext(scan, m.index, end)) ranges.push(protectiveSentence(scan, m.index, end));
+    }
+  }
+  return ranges;
+}
+
+/**
+ * Rule-based evidence: the first match of each pattern that is meant as a request or threat in its
+ * sentence (see context.ts), quoted from the original text. Negated phrases and protective advice are skipped.
+ */
 export function findRuleIndicators(text: string): Indicator[] {
   const scan = toScanText(text);
   const out: Indicator[] = [];
+  let advice: [number, number][] | null = null;
   for (const { stage, pattern, explanation } of STAGE_PATTERNS) {
-    const m = pattern.exec(scan);
+    let m = firstIntentMatch(pattern, scan, stage);
+    if (m && stage === "SECRECY") {
+      advice ??= protectiveRanges(scan);
+      const inAdvice = (x: RegExpExecArray) => advice!.some(([a, b]) => x.index >= a && x.index < b);
+      m = allMatches(pattern, scan).find((x) => !inAdvice(x)) ?? null;
+    }
     if (!m) continue;
     out.push({
       stage,
@@ -94,6 +120,12 @@ export function findRuleIndicators(text: string): Indicator[] {
     });
   }
   return out;
+}
+
+/** True when the text really asks for an OTP, PIN or screen access (not advice against sharing one). */
+export function asksForCredentials(text: string): boolean {
+  const scan = toScanText(text);
+  return CREDENTIAL_PATTERNS.some((p) => firstIntentMatch(p, scan, "PAYMENT") !== null);
 }
 
 /** Keep AI items with a known stage and a quote found verbatim (normalised) in the text. */
@@ -165,7 +197,7 @@ export function scoreText(text: string, options: ScoreOptions = {}): RiskResult 
   score = Math.min(score, 100);
 
   // Overrides raise the score to the floor of the required level, so score and level agree.
-  if (CREDENTIAL_PATTERNS.some((p) => p.test(scan))) score = Math.max(score, 50);
+  if (asksForCredentials(text)) score = Math.max(score, 50);
   if (verification === "VERIFIED") score = Math.max(score, 25);
   if (verification === "FAILED") score = Math.max(score, 75);
 

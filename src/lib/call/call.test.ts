@@ -180,3 +180,31 @@ test("no indicators means one plain segment; empty text means none", () => {
   assert.deepEqual(highlightSegments("hello", []), [{ text: "hello", stage: null }]);
   assert.deepEqual(highlightSegments("", []), []);
 });
+
+// --- provider segments in the call session ---
+
+test("SEGMENT actions keep lines and the segment transcript in step, with stable ids", () => {
+  const seg = (id: string, text: string, state: "partial" | "committed") =>
+    ({ type: "SEGMENT", segment: { id, text, state, receivedAtMs: 1000, provider: "browser-speech" } }) as const;
+  const s = run([{ type: "START_MIC" }, seg("a", "send mo", "partial"), seg("a", "send money now", "committed"), seg("b", "don't tell", "partial")]);
+  assert.deepEqual(s.lines, ["send money now"]);
+  assert.equal(s.interim, "don't tell");
+  assert.deepEqual(s.transcript.committed.map((c) => c.id), ["a"]);
+  assert.equal(s.transcript.partial?.id, "b");
+  const stopped = callReducer(s, { type: "STOP" });
+  assert.deepEqual(stopped.transcript.committed.map((c) => c.text), ["send money now", "don't tell"]);
+  // The browser re-delivers the final for the words already kept at Stop: no duplicate.
+  const late = callReducer(stopped, seg("b", "don't tell", "committed"));
+  assert.equal(late.lines.length, 2);
+  assert.equal(late.transcript.committed.length, 2);
+});
+
+test("CLEAR empties the words but keeps listening; demo lines carry their arrival time", () => {
+  const listening = run([{ type: "START_MIC" }, { type: "FINAL", text: "hello" }]);
+  const cleared = callReducer(listening, { type: "CLEAR" });
+  assert.equal(cleared.running, true);
+  assert.deepEqual(cleared.lines, []);
+  assert.equal(cleared.transcript.committed.length, 0);
+  const demo = run([{ type: "START_DEMO", id: DEMO_SCRIPTS[0].id }, { type: "DEMO_NEXT", atMs: 2800 }]);
+  assert.deepEqual(demo.transcript.committed.map((c) => c.receivedAtMs), [0, 2800]);
+});

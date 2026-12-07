@@ -7,11 +7,11 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-// Used only for the tagline accent.
+// Editorial display headings and the tagline.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   weight: "400",
-  style: "italic",
+  style: ["normal", "italic"],
   subsets: ["latin"],
 });
 
@@ -21,13 +21,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pehchaan: Check a suspicious call",
+  title: "Pehchaan: Your calm companion for suspicious calls",
   description:
-    "AI can clone a voice. It can't clone a secret. Pehchaan helps you pause, check and stay safe when a 'family member' calls asking for money.",
+    "AI can clone a voice. It can't clone a secret. Pehchaan helps you recognise suspicious calls, verify identities and respond calmly when a 'family member' calls asking for money.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080808",
+  themeColor: "#f7f3ea",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

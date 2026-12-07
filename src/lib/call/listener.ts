@@ -11,8 +11,8 @@ import {
 export type ListenerHandlers = {
   onFinal: (text: string) => void;
   onInterim: (text: string) => void;
-  /** Listening has stopped because of a problem. The message is plain English. */
-  onError: (message: string) => void;
+  /** Listening has stopped because of a problem. The message is plain English; code is the browser's error code. */
+  onError: (message: string, code: string) => void;
 };
 
 export type Listener = {
@@ -38,10 +38,10 @@ export function createListener(
   let startedAt = 0;
   let quickEnds = 0;
 
-  function fail(message: string) {
+  function fail(message: string, code = "stopped") {
     wanted = false;
     current = null;
-    handlers.onError(message);
+    handlers.onError(message, code);
   }
 
   function begin() {
@@ -75,7 +75,7 @@ export function createListener(
       } catch {
         // Ignore.
       }
-      fail(describeRecognitionError(e.error, rec.lang));
+      fail(describeRecognitionError(e.error, rec.lang), e.error);
     };
 
     rec.onend = () => {

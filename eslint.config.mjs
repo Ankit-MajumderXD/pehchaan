@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Engine files copied from node_modules by scripts/copy-vendor.mjs.
+    "public/vendor/**",
   ]),
 ]);
 

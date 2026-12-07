@@ -17,9 +17,9 @@ export function MyCode({ secret, me }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-4 rounded-[28px] bg-gradient-to-br from-amber-300 to-amber-400 p-6 text-neutral-950 shadow-[0_20px_50px_-30px_rgb(251_191_36/0.9)]">
-        <AlertTriangle size={30} strokeWidth={2.4} className="mt-0.5 shrink-0" />
-        <p data-testid="my-code-warning" className="text-[23px] font-bold leading-snug">
+      <div className="notice-warm flex gap-4 p-6">
+        <AlertTriangle size={26} className="mt-0.5 shrink-0 text-peach-700" />
+        <p data-testid="my-code-warning" className="text-[21px] font-semibold leading-snug text-olive">
           {MY_CODE_WARNING}
         </p>
       </div>
@@ -28,7 +28,7 @@ export function MyCode({ secret, me }: Props) {
         <CodeDisplay secret={secret} me={me} onHide={() => setVisible(false)} />
       ) : (
         <button type="button" onClick={() => setVisible(true)} data-testid="show-my-code" className={primaryButton}>
-          <Key size={26} />
+          <Key size={24} />
           Show my code
         </button>
       )}
@@ -37,9 +37,9 @@ export function MyCode({ secret, me }: Props) {
         <span className="icon-tile">
           <Users size={22} />
         </span>
-        <p className="text-[22px] leading-relaxed text-neutral-200">
-          Your name in this family is <strong className="text-white">“{me.name}”</strong>. Your family must add you
-          with exactly this name to check your code.
+        <p className="text-[20px] leading-relaxed text-olive-soft">
+          Your name in this family is <strong className="font-semibold text-olive">“{me.name}”</strong>. Your family
+          must add you with exactly this name to check your code.
         </p>
       </section>
     </div>
@@ -73,7 +73,7 @@ function CodeDisplay({ secret, me, onHide }: Props & { onHide: () => void }) {
 
   if (failed) {
     return (
-      <p role="alert" className="rounded-3xl bg-amber-400/10 p-6 text-[22px] text-amber-100 ring-1 ring-amber-300/40">
+      <p role="alert" className="notice-warm p-6 text-[21px]">
         This browser could not make your code. Please try another browser, such as Chrome.
       </p>
     );
@@ -83,32 +83,29 @@ function CodeDisplay({ secret, me, onHide }: Props & { onHide: () => void }) {
   const R = 26;
   const C = 2 * Math.PI * R;
   const digits = code ? code.split("") : Array.from({ length: 6 }, () => "·");
+  const ending = seconds !== null && seconds <= 5;
 
   return (
-    <section
-      aria-labelledby="my-code-title"
-      className="animate-rise relative overflow-hidden rounded-[32px] border border-lime-400/30 bg-gradient-to-b from-lime-400/[0.10] via-ink-1 to-ink-1 p-6 text-center sm:p-8"
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute -top-28 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full bg-lime-400/[0.07] blur-3xl" />
-      <h2 id="my-code-title" className="eyebrow relative justify-center text-lime-300">
+    <section aria-labelledby="my-code-title" className="surface-sage animate-rise p-6 text-center sm:p-9">
+      <h2 id="my-code-title" className="eyebrow justify-center">
         My code
       </h2>
       <p
         data-testid="my-code"
         aria-label={code ? `Your code is ${code.split("").join(" ")}` : "Loading your code"}
-        className="relative mt-5 flex items-center justify-center gap-1.5 font-mono font-bold tabular-nums text-white min-[380px]:gap-2"
+        className="mt-5 flex items-center justify-center gap-1.5 font-mono font-semibold tabular-nums text-olive min-[380px]:gap-2"
       >
         {digits.map((d, i) => (
           <span key={i} className="contents">
             {i === 3 && <span aria-hidden="true" className="w-1.5 min-[380px]:w-3" />}
-            <span className="grid h-[62px] w-[42px] place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-[34px] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] min-[380px]:h-[68px] min-[380px]:w-[46px] min-[380px]:text-[38px] sm:h-20 sm:w-14 sm:text-[46px]">
+            <span className="grid h-[64px] w-[42px] place-items-center rounded-2xl bg-paper text-[34px] shadow-[var(--shadow-soft)] min-[380px]:h-[70px] min-[380px]:w-[46px] min-[380px]:text-[38px] sm:h-[84px] sm:w-[58px] sm:text-[48px]">
               {d}
             </span>
           </span>
         ))}
       </p>
 
-      <div className="relative mt-6 flex items-center justify-center gap-4">
+      <div className="mt-6 flex items-center justify-center gap-4">
         <div
           role="progressbar"
           aria-label="Time until the code changes"
@@ -118,13 +115,13 @@ function CodeDisplay({ secret, me, onHide }: Props & { onHide: () => void }) {
           className="relative h-16 w-16"
         >
           <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden="true">
-            <circle cx="32" cy="32" r={R} fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="5" />
+            <circle cx="32" cy="32" r={R} fill="none" stroke="rgb(255 253 250)" strokeWidth="5" />
             <circle
               cx="32"
               cy="32"
               r={R}
               fill="none"
-              stroke={seconds !== null && seconds <= 5 ? "#fbbf24" : "#c6ff00"}
+              stroke={ending ? "#d9ac91" : "#657d68"}
               strokeWidth="5"
               strokeLinecap="round"
               strokeDasharray={C}
@@ -132,15 +129,15 @@ function CodeDisplay({ secret, me, onHide }: Props & { onHide: () => void }) {
               className="transition-[stroke-dashoffset] duration-1000 ease-linear"
             />
           </svg>
-          <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-lg font-bold tabular-nums text-white">
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-[17px] font-semibold tabular-nums text-olive">
             {seconds ?? ""}
           </span>
         </div>
-        <p data-testid="my-code-countdown" className="text-left text-[20px] text-neutral-200">
-          {seconds === null ? "\u00a0" : `New code in ${seconds} second${seconds === 1 ? "" : "s"}`}
+        <p data-testid="my-code-countdown" className="text-left text-[19px] text-olive-soft">
+          {seconds === null ? " " : `New code in ${seconds} second${seconds === 1 ? "" : "s"}`}
         </p>
       </div>
-      <button type="button" onClick={onHide} className={`${secondaryButton} relative mt-6`}>
+      <button type="button" onClick={onHide} className={`${secondaryButton} mt-6`}>
         Hide my code
       </button>
     </section>

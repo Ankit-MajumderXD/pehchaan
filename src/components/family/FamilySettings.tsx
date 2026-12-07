@@ -18,16 +18,16 @@ type Props = {
 export function FamilySettings({ view, secret, onRemoveMember, onReset }: Props) {
   return (
     <div className="space-y-6">
-      <section className={`${card} bg-ink-1`}>
+      <section className="surface-sage p-6 sm:p-7">
         <p className="eyebrow">
           <Users size={15} />
           Family
         </p>
-        <p data-testid="family-title" className="mt-2 text-3xl font-bold tracking-tight">
+        <p data-testid="family-title" className="display mt-2 text-[38px]">
           {view.familyName}
         </p>
-        <p className="mt-2 text-[20px] text-neutral-300">
-          This phone belongs to <strong className="text-white">{view.me.name}</strong>.
+        <p className="mt-2 text-[20px] text-olive-soft">
+          This phone belongs to <strong className="font-semibold text-olive">{view.me.name}</strong>.
         </p>
       </section>
       <AddPhone familyName={view.familyName} secret={secret} />
@@ -63,17 +63,17 @@ function AddPhone({ familyName, secret }: { familyName: string; secret: string }
 
   return (
     <section aria-labelledby="add-phone-title" className={card}>
-      <h2 id="add-phone-title" className="flex items-center gap-3 text-2xl font-bold">
+      <h2 id="add-phone-title" className="flex items-center gap-3 text-[23px] font-semibold">
         <span className="icon-tile">
           <QrCode size={22} />
         </span>
         Add a family member&apos;s phone
       </h2>
-      <p className="mt-2 text-[20px] leading-relaxed text-neutral-300">
+      <p className="mt-2 text-[19px] leading-relaxed text-olive-soft">
         Best done in person: they scan the QR code with their phone camera.
       </p>
-      <p className="notice-amber mt-4 flex gap-3 p-4 text-lg">
-        <AlertTriangle size={22} className="mt-0.5 shrink-0 text-amber-300" />
+      <p className="notice-warm mt-4 flex gap-3 p-4 text-[18px]">
+        <AlertTriangle size={22} className="mt-0.5 shrink-0 text-peach-700" />
         Anyone with this QR code or link can make your family&apos;s codes. Share it only with family.
       </p>
       {qr ? (
@@ -85,7 +85,7 @@ function AddPhone({ familyName, secret }: { familyName: string; secret: string }
             data-testid="pairing-qr"
             width={320}
             height={320}
-            className="mx-auto w-full max-w-[300px] rounded-3xl bg-white p-2 shadow-[0_0_0_6px_rgb(198_255_0/0.25)]"
+            className="mx-auto w-full max-w-[300px] rounded-3xl bg-white p-2 shadow-[0_0_0_8px_var(--sage-50)]"
           />
           <button type="button" onClick={() => setQr(null)} className={secondaryButton}>
             Hide QR code
@@ -102,7 +102,7 @@ function AddPhone({ familyName, secret }: { familyName: string; secret: string }
         Copy family link
       </button>
       {status && (
-        <p role="status" className="mt-3 text-lg font-semibold text-lime-200">
+        <p role="status" className="mt-3 text-[18px] font-semibold text-sage-ink">
           {status}
         </p>
       )}
@@ -114,14 +114,14 @@ function MemberList({ view, onRemove }: { view: FamilyView; onRemove: (id: strin
   if (view.members.length === 0) return null;
   return (
     <section aria-labelledby="members-title" className={card}>
-      <h2 id="members-title" className="text-2xl font-bold">
+      <h2 id="members-title" className="text-[23px] font-semibold">
         Family members you can check
       </h2>
       <ul className="mt-4 space-y-3">
         {view.members.map((m) => (
-          <li key={m.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/[0.02] pl-4">
-            <span className="flex items-center gap-3 text-[22px] font-semibold">
-              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-lime-500/20 text-base font-bold text-lime-200">
+          <li key={m.id} className="flex items-center justify-between gap-3 rounded-2xl bg-cream pl-4">
+            <span className="flex items-center gap-3 text-[21px] font-medium">
+              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-sage-100 text-base font-semibold text-sage-ink">
                 {m.name.slice(0, 1).toUpperCase()}
               </span>
               {m.name}
@@ -130,7 +130,7 @@ function MemberList({ view, onRemove }: { view: FamilyView; onRemove: (id: strin
               type="button"
               onClick={() => onRemove(m.id)}
               aria-label={`Remove ${m.name}`}
-              className="min-h-16 rounded-2xl px-4 text-lg font-semibold text-neutral-400 underline underline-offset-4 hover:text-red-200"
+              className="min-h-16 rounded-2xl px-4 text-[18px] font-medium text-olive-soft underline underline-offset-4 hover:text-terra-ink"
             >
               Remove
             </button>
@@ -144,13 +144,13 @@ function MemberList({ view, onRemove }: { view: FamilyView; onRemove: (id: strin
 function ResetFamily({ onReset }: { onReset: () => void }) {
   const [confirming, setConfirming] = useState(false);
   return (
-    <section aria-labelledby="reset-title" className="rounded-[28px] border border-red-400/30 bg-red-500/[0.04] p-6 sm:p-7">
-      <h2 id="reset-title" className="text-2xl font-bold">
+    <section aria-labelledby="reset-title" className="surface-quiet p-6 sm:p-7">
+      <h2 id="reset-title" className="text-[23px] font-semibold">
         Remove family from this phone
       </h2>
       {confirming ? (
         <div className="mt-4 space-y-3" data-testid="reset-confirm">
-          <p className="text-[22px] leading-relaxed text-neutral-200">
+          <p className="text-[20px] leading-relaxed text-olive">
             Are you sure? This phone will stop making and checking codes. To come back, you will need a new family link.
           </p>
           <button type="button" onClick={onReset} data-testid="reset-yes" className={dangerButton}>

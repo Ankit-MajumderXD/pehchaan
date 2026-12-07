@@ -5,10 +5,11 @@ import { FamilyCodeLink } from "@/components/FamilyCodeLink";
 import { TrustedContactCard } from "./TrustedContactCard";
 import { EmergencyHelp } from "./EmergencyHelp";
 
-const STYLES: Record<Verdict, string> = {
-  RED: "bg-gradient-to-br from-red-500 to-red-700 text-white ring-1 ring-red-300/40",
-  AMBER: "bg-gradient-to-br from-amber-300 to-amber-500 text-neutral-950 ",
-  GREEN: "bg-lime-400 text-neutral-950",
+// Calm but unmistakable: each verdict has its own colour, icon and label, and no flashing.
+const STYLES: Record<Verdict, { card: string; accent: string; icon: string }> = {
+  RED: { card: "bg-terra-50", accent: "text-terra-ink", icon: "bg-terracotta text-paper" },
+  AMBER: { card: "bg-peach-50", accent: "text-peach-700", icon: "bg-peach-400 text-paper" },
+  GREEN: { card: "bg-sage-50", accent: "text-sage-ink", icon: "bg-sage-700 text-paper" },
 };
 
 const ICONS = { RED: AlertTriangle, AMBER: Info, GREEN: Check } as const;
@@ -21,6 +22,7 @@ type Props = {
 
 export function VerdictScreen({ verdict, yesCount, headingRef }: Props) {
   const copy = VERDICT_COPY[verdict];
+  const style = STYLES[verdict];
   const Icon = ICONS[verdict];
   return (
     <div className="space-y-6">
@@ -28,25 +30,20 @@ export function VerdictScreen({ verdict, yesCount, headingRef }: Props) {
         data-testid="verdict"
         data-verdict={verdict}
         aria-live="polite"
-        className={`animate-rise relative flex min-h-[50vh] flex-col justify-center overflow-hidden rounded-[32px] p-7 sm:p-10 ${STYLES[verdict]} ${
-          verdict === "RED" ? "motion-safe:animate-ring-pulse" : ""
-        }`}
+        className={`animate-rise flex min-h-[46vh] flex-col justify-center rounded-[32px] p-8 sm:p-11 ${style.card}`}
       >
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
-        <span aria-hidden="true" className="relative grid h-16 w-16 place-items-center rounded-2xl bg-black/15 ring-1 ring-white/25">
-          <Icon size={34} strokeWidth={2.4} />
+        <span aria-hidden="true" className={`grid h-16 w-16 place-items-center rounded-full ${style.icon}`}>
+          <Icon size={32} strokeWidth={2.2} />
         </span>
-        <p className="relative mt-5 text-lg font-bold uppercase tracking-[0.14em] opacity-85">{copy.label}</p>
+        <p className={`mt-6 text-[17px] font-semibold uppercase tracking-[0.14em] ${style.accent}`}>{copy.label}</p>
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="relative mt-3 text-balance text-[32px] font-extrabold leading-tight tracking-tight outline-none sm:text-5xl"
+          className="display mt-3 text-balance text-[38px] outline-none sm:text-[52px]"
         >
           {copy.message}
         </h1>
-        <p className="relative mt-6 text-lg font-medium opacity-85">
-          You answered YES to {yesCount} of 3 questions.
-        </p>
+        <p className="mt-6 text-[18px] text-olive-soft">You answered yes to {yesCount} of 3 questions.</p>
       </section>
 
       <TrustedContactCard emphasis />

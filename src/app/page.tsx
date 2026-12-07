@@ -11,7 +11,7 @@ export default function Home() {
       <Backdrop variant="home" />
       <SiteHeader current="/" />
       <main className="flex-1">
-        <SimpleMode heroVisual={<HomeVisual imageAvailable={hasHeroImage()} />} />
+        <SimpleMode story={<HomeVisual imageAvailable={hasHeroImage()} />} />
       </main>
       <Footer />
     </>

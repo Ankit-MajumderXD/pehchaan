@@ -5,7 +5,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-export const HERO_IMAGE = "/assets/pehchaan.jpeg";
+export const HERO_IMAGE = "/assets/pehchaan-hook.jpeg";
 export const FAMILY_IMAGE = "/assets/family-hands.jpeg";
 
 function exists(publicPath: string): boolean {

@@ -5,8 +5,8 @@ import { Backdrop } from "@/components/backdrop/Backdrop";
 import { CallCoach } from "@/components/call/CallCoach";
 
 export const metadata: Metadata = {
-  title: "Live Call Coach | Pehchaan",
-  description: "Put a suspicious call on speaker. Pehchaan warns you about scam tricks, right on your phone.",
+  title: "Call Protection | Pehchaan",
+  description: "Stay calm. Stay in control. Put a suspicious call on speaker and Pehchaan helps you recognise pressure tactics, right on your phone.",
 };
 
 export default function CallPage() {

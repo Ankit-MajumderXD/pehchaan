@@ -53,3 +53,9 @@ export function highlightSegments(text: string, indicators: readonly Indicator[]
   if (pos < text.length) segments.push({ text: text.slice(pos), stage: null });
   return segments;
 }
+
+/** Stronger warning signs get a warmer colour in the UI (always alongside a text label). */
+export function stageTone(stage: Stage): "strong" | "medium" | "light" {
+  const w = STAGE_WEIGHTS[stage];
+  return w >= 25 ? "strong" : w >= 15 ? "medium" : "light";
+}
